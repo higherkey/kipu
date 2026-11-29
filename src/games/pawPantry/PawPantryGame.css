@@ -1,17 +1,18 @@
 .paw-pantry {
-  --pantry-paper: oklch(97% 0.027 88);
-  --pantry-white: oklch(99% 0.013 90);
-  --pantry-ink: oklch(26% 0.045 156);
-  --pantry-green: oklch(41% 0.06 156);
-  --pantry-line: oklch(53% 0.04 156);
-  --pantry-board: oklch(35% 0.044 156);
-  --pantry-gold: oklch(90% 0.15 94);
+  --pantry-paper: var(--sand, oklch(90.5% 0.04 74));
+  --pantry-white: var(--paper, oklch(96.5% 0.025 82));
+  --pantry-ink: var(--ink, oklch(27% 0.035 50));
+  --pantry-green: var(--dye-moss, oklch(53% 0.09 138));
+  --pantry-line: var(--paper-edge, oklch(84% 0.045 72));
+  --pantry-board: color-mix(in oklch, var(--dye-moss, oklch(53% 0.09 138)) 70%, var(--ink, oklch(27% 0.035 50)));
+  --pantry-gold: var(--brass-light, oklch(82% 0.10 85));
   position: absolute;
   inset-block: var(--header-height, 64px) 0;
   inset-inline: 0;
   overflow: auto;
   touch-action: pan-y;
-  background: var(--pantry-paper);
+  background-color: var(--pantry-paper);
+  background-image: var(--tex-fiber, none), var(--tex-grain, none);
   color: var(--pantry-ink);
   font: 1rem/1.45 "Segoe UI", system-ui, sans-serif;
 }
