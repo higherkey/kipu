@@ -94,7 +94,7 @@
 
 @media (min-width: 750px) {
   .yarn-layout { grid-template-columns: minmax(15rem, 21rem) minmax(22rem, 29rem); max-inline-size: 56rem; gap: 2rem; padding-inline: 1.5rem; padding-block-start: 1.5rem; }
-  .yarn-board { inline-size: min(100%, calc((100dvh - var(--header-height, 64px) - 11rem) * 9 / 11.73)); }
+  .yarn-board { inline-size: min(100%, calc((100dvh - var(--header-height, 64px) - 14rem) * 9 / 11.73)); }
 }
 
 @media (max-width: 749px) {
