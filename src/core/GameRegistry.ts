@@ -27,6 +27,9 @@ import { PawanaGame } from '../games/pawana/PawanaGame';
 import { SuyuGame } from '../games/suyu/SuyuGame';
 import { CameraGame } from '../games/camera/CameraGame';
 import { FortressMathGame } from '../games/fortressMath/FortressMathGame';
+import { PawPantryGame } from '../games/pawPantry/PawPantryGame';
+import { YarnPopGame } from '../games/yarnPop/YarnPopGame';
+import { PatchPalsGame } from '../games/patchPals/PatchPalsGame';
 import { CatQuartersGame } from '../games/catQuarters/CatQuartersGame';
 
 import { ToneGardenGame, PatternLoomGame, TrackSketcherGame } from '../games/musicExperiments/MusicExperiments';
@@ -390,6 +393,39 @@ export class GameRegistry {
         category: 'brain',
         desc: 'Find a spot for each cat without letting any two cats touch.',
         constructorRef: CatQuartersGame
+      },
+      {
+        id: 'pawPantry',
+        name: 'Paw Pantry',
+        subtitle: 'Cat Treat Match-3',
+        tagline: 'Swap treats to fill the pantry',
+        portal: 'lab',
+        icon: 'cat',
+        category: 'brain',
+        desc: 'Swap treats, make matches, and fill the cat pantry before your moves run out.',
+        constructorRef: PawPantryGame
+      },
+      {
+        id: 'yarnPop',
+        name: 'Yarn Pop',
+        subtitle: 'Cat Yarn Bubble Pop',
+        tagline: 'Toss yarn to match three colours',
+        portal: 'lab',
+        icon: 'yarn',
+        category: 'brain',
+        desc: 'Help the cat bat yarn balls up to the cord. Three of a colour unravel before the cord drops too low.',
+        constructorRef: YarnPopGame
+      },
+      {
+        id: 'patchPals',
+        name: 'Patch Pals',
+        subtitle: 'Cat Tile Trios',
+        tagline: 'Gather three matching patches',
+        portal: 'lab',
+        icon: 'patches',
+        category: 'brain',
+        desc: 'Pick cat patches off the cushion into the basket. Three alike get stitched away before the basket fills.',
+        constructorRef: PatchPalsGame
       },
       {
         id: 'camera',
