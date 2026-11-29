@@ -255,23 +255,25 @@ html #game-header::after {
   inline-size: 46px;
   min-inline-size: 46px;
   max-inline-size: 46px;
-  block-size: 54px;
-  min-block-size: 54px;
+  block-size: 50px;
+  min-block-size: 50px;
   margin: 0;
   padding: 0;
   gap: 0;
   color: oklch(86% 0.045 78);
   background-color: var(--cuff);
   background-image:
-    linear-gradient(to bottom, oklch(100% 0 0 / 0.26), transparent 40%, transparent 62%, oklch(0% 0 0 / 0.3)),
-    repeating-linear-gradient(90deg, oklch(0% 0 0 / 0.24) 0 1px, transparent 1px 3px);
+    linear-gradient(to bottom,
+      oklch(0% 0 0 / 0.32), oklch(100% 0 0 / 0.16) 30%, oklch(100% 0 0 / 0.06) 55%, oklch(0% 0 0 / 0.36)),
+    repeating-linear-gradient(90deg, oklch(0% 0 0 / 0.26) 0 1px, oklch(100% 0 0 / 0.05) 1px 2px, transparent 2px 3px);
   border: none;
-  border-radius: 5px;
+  border-radius: 2px;
   outline: none;
   box-shadow:
-    inset 2px 0 2px -1px oklch(100% 0 0 / 0.18),
-    inset -2px 0 2px -1px oklch(0% 0 0 / 0.3),
-    0 2px 3px -1px oklch(30% 0.06 45 / 0.45);
+    inset 1px 0 0 oklch(100% 0 0 / 0.14),
+    inset -1px 0 0 oklch(0% 0 0 / 0.28),
+    1px 0 2px oklch(20% 0.04 45 / 0.35),
+    -1px 0 2px oklch(20% 0.04 45 / 0.25);
   filter: none;
   cursor: pointer;
   text-decoration: none;
