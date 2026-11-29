@@ -1,6 +1,8 @@
 import { deleteGameFeedback, listGameFeedback } from '../core/GameFeedbackStore';
 import type { GameFeedbackEntry } from '../core/GameFeedbackStore';
 
+const RATING_LABELS = { 1: 'Rating: Not for me', 2: 'Rating: It was OK', 3: 'Rating: Loved it' } as const;
+
 export class GameFeedbackInbox {
   private readonly players = new Map<HTMLAudioElement, string>();
   private lifetime = 0;
@@ -42,6 +44,13 @@ export class GameFeedbackInbox {
     time.dateTime = date.toISOString();
     time.textContent = date.toLocaleString();
     item.append(heading, time);
+
+    if (entry.rating) {
+      const rating = document.createElement('p');
+      rating.className = 'feedback-inbox-rating';
+      rating.textContent = RATING_LABELS[entry.rating];
+      item.append(rating);
+    }
 
     if (entry.text) {
       const note = document.createElement('p');

@@ -2,6 +2,7 @@ export type GameFeedbackDraft = {
   gameId: string;
   gameName: string;
   text: string;
+  rating?: 1 | 2 | 3;
   audio?: Blob;
 };
 
@@ -61,7 +62,7 @@ async function runTransaction<T>(
   }
 }
 
-export async function saveGameFeedback({ gameId, gameName, text, audio }: GameFeedbackDraft): Promise<void> {
+export async function saveGameFeedback({ gameId, gameName, text, rating, audio }: GameFeedbackDraft): Promise<void> {
   const note = text.trim();
   if (note.length > MAX_TEXT_LENGTH) {
     throw new Error('Feedback must be 500 characters or fewer.');
@@ -72,12 +73,15 @@ export async function saveGameFeedback({ gameId, gameName, text, audio }: GameFe
   )) {
     throw new Error('Feedback audio must be a supported recording of 5 MiB or less.');
   }
-  if (!note && audio === undefined) {
-    throw new Error('Add a note or a recording.');
+  if (rating !== undefined && rating !== 1 && rating !== 2 && rating !== 3) {
+    throw new Error('Rating must be 1, 2 or 3.');
+  }
+  if (!note && audio === undefined && rating === undefined) {
+    throw new Error('Add a note, a rating or a recording.');
   }
 
   await runTransaction('readwrite', (store) => store.add({
-    gameId, gameName, text: note, audio, createdAt: Date.now(),
+    gameId, gameName, text: note, rating, audio, createdAt: Date.now(),
   }));
 }
 
