@@ -12,11 +12,23 @@
 /* ----------------------------------------
    The woven band
    ---------------------------------------- */
+.kp-header,
 .kp-band,
 html #game-header {
   --band-edge: color-mix(in oklab, var(--dye-indigo) 72%, var(--sand));
   --band-accent: color-mix(in oklab, var(--dye-cochineal) 62%, var(--sand));
   --band-line: color-mix(in oklab, var(--dye-ochre) 70%, var(--sand));
+}
+
+/* The plain woven panel the header icons sit on, and its ink */
+.kp-header,
+.kp-band,
+html #game-header,
+#game-header[data-portal] {
+  --panel: color-mix(in oklab, var(--band-accent) 22%, var(--paper));
+  --panel-ink: color-mix(in oklch, var(--band-edge) 75%, var(--ink));
+  --panel-hover: color-mix(in oklab, var(--band-accent) 36%, var(--paper));
+  --panel-press: color-mix(in oklab, var(--band-accent) 48%, var(--paper));
 }
 
 .kp-band[data-portal],
@@ -137,9 +149,8 @@ html #game-header::before {
 }
 
 /* ----------------------------------------
-   Buttons in the band: a pale stitched icon inside a cuff of wrapped
-   thread in the band's own dye. On the page headers the cuffs are part
-   of the band; in the game header each button is its own cuff.
+   Buttons in the band: an icon in the band's edge colour on a plain
+   panel woven into the band, where the zigzag stops.
    ---------------------------------------- */
 .kp-header .kp-btn {
   display: inline-flex;
@@ -150,7 +161,7 @@ html #game-header::before {
   block-size: 48px;
   min-block-size: 48px;
   padding: 0;
-  color: oklch(86% 0.045 78);
+  color: var(--panel-ink);
   background: transparent;
   border: none;
   border-radius: 0;
@@ -228,7 +239,7 @@ html #game-header::after {
 /* Each button is a panel woven into the band itself: the band's edge
    stripes and ochre lines run straight through it, and only the middle
    changes, from the zigzag to a plain field holding the icon in the
-   band's edge colour. An ochre binding closes each end's group. */
+   band's edge colour. */
 #game-header .header-nav-left,
 #game-header .header-nav-right {
   display: flex;
@@ -247,8 +258,6 @@ html #game-header::after {
 #game-header .header-btn.menu-btn,
 #game-header .header-btn.feedback-btn,
 #game-header .header-btn.portal-back-btn {
-  --panel: color-mix(in oklab, var(--band-accent) 22%, var(--paper));
-  --panel-ink: color-mix(in oklch, var(--band-edge) 75%, var(--ink));
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -283,9 +292,8 @@ html #game-header::after {
   transition: background-color 0.15s ease;
 }
 
-/* Panels at the band's own ends sit flush with its rounded corners;
-   an ochre binding closes each group where the zigzag starts, and a
-   thin stitch parts the two panels in a group */
+/* Panels at the band's own ends sit flush with its rounded corners,
+   and a thin stitch parts the two panels at each end */
 #game-header .header-nav-left > .header-btn:first-child {
   border-start-start-radius: 4px;
   border-end-start-radius: 4px;
@@ -294,14 +302,6 @@ html #game-header::after {
 #game-header .header-nav-right > .header-btn:last-child {
   border-start-end-radius: 4px;
   border-end-end-radius: 4px;
-}
-
-#game-header .header-nav-left > .header-btn:last-child {
-  border-inline-end: 3px solid var(--band-line);
-}
-
-#game-header .header-nav-right > .header-btn:first-child {
-  border-inline-start: 3px solid var(--band-line);
 }
 
 #game-header .header-btn + .header-btn::before {
@@ -325,28 +325,28 @@ html #game-header::after {
 }
 
 .kp-header .kp-btn svg {
-  color: oklch(86% 0.045 78);
+  color: var(--panel-ink);
   inline-size: 22px;
   block-size: 22px;
-  filter: drop-shadow(0 1px 0 oklch(0% 0 0 / 0.35));
+  filter: drop-shadow(0 1px 0 oklch(100% 0 0 / 0.5));
 }
 
 .kp-header .kp-btn:hover {
-  background-color: oklch(100% 0 0 / 0.14);
+  background: linear-gradient(transparent 11px, var(--panel-hover) 11px calc(100% - 11px), transparent 0);
 }
 
 .kp-header .kp-btn:active {
-  background-color: oklch(0% 0 0 / 0.18);
+  background: linear-gradient(transparent 11px, var(--panel-press) 11px calc(100% - 11px), transparent 0);
   transform: none;
   box-shadow: none;
 }
 
 #game-header .header-btn:hover {
-  background-color: color-mix(in oklab, var(--band-accent) 36%, var(--paper));
+  background-color: var(--panel-hover);
 }
 
 #game-header .header-btn:active {
-  background-color: color-mix(in oklab, var(--band-accent) 48%, var(--paper));
+  background-color: var(--panel-press);
 }
 
 .kp-header .kp-btn:focus-visible,
