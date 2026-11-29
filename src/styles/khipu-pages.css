@@ -12,11 +12,23 @@
 /* ----------------------------------------
    The woven band
    ---------------------------------------- */
+.kp-header,
 .kp-band,
 html #game-header {
   --band-edge: color-mix(in oklab, var(--dye-indigo) 72%, var(--sand));
   --band-accent: color-mix(in oklab, var(--dye-cochineal) 62%, var(--sand));
   --band-line: color-mix(in oklab, var(--dye-ochre) 70%, var(--sand));
+}
+
+/* The plain woven panel the header icons sit on, and its ink */
+.kp-header,
+.kp-band,
+html #game-header,
+#game-header[data-portal] {
+  --panel: color-mix(in oklab, var(--band-edge) 16%, var(--paper));
+  --panel-ink: color-mix(in oklch, var(--band-edge) 75%, var(--ink));
+  --panel-hover: color-mix(in oklab, var(--band-edge) 28%, var(--paper));
+  --panel-press: color-mix(in oklab, var(--band-edge) 38%, var(--paper));
 }
 
 .kp-band[data-portal],
@@ -137,9 +149,8 @@ html #game-header::before {
 }
 
 /* ----------------------------------------
-   Buttons in the band: a pale stitched icon inside a cuff of wrapped
-   thread in the band's own dye. On the page headers the cuffs are part
-   of the band; in the game header each button is its own cuff.
+   Buttons in the band: an icon in the band's edge colour on a plain
+   panel woven into the band, where the zigzag stops.
    ---------------------------------------- */
 .kp-header .kp-btn {
   display: inline-flex;
@@ -150,7 +161,7 @@ html #game-header::before {
   block-size: 48px;
   min-block-size: 48px;
   padding: 0;
-  color: oklch(86% 0.045 78);
+  color: var(--panel-ink);
   background: transparent;
   border: none;
   border-radius: 0;
@@ -168,8 +179,7 @@ html #game-header::before {
 /* ----------------------------------------
    In-game header: the same unit as the home header
    Cloth behind, a 48px woven band inset 16px from each side with
-   fringe at its ends, each button a pale icon on its own wrap of
-   thread wound round the band, and the game's name on a stitched label
+   fringe at its ends, each button a panel woven into the band, and the game's name on a stitched label
    centred on the band, with one plain line saying what the game is.
    ---------------------------------------- */
 html #game-header {
@@ -226,28 +236,28 @@ html #game-header::after {
   z-index: 1;
 }
 
-/* Each button is its own wrap of thread wound round the band, sitting
-   a little proud of it, with a stretch of woven band showing between
-   wraps. The outer wraps sit at the band's ends, like the home cuffs. */
+/* Each button is a panel woven into the band itself: the band's edge
+   stripes and ochre lines run straight through it, and only the middle
+   changes, from the zigzag to a plain field holding the icon in the
+   band's edge colour. */
 #game-header .header-nav-left,
 #game-header .header-nav-right {
   display: flex;
   align-self: center;
   align-items: center;
   block-size: 48px;
-  gap: 10px;
+  gap: 0;
   background: none;
   border: none;
 }
 
-/* Every button is a wrapped icon; the name is kept for screen readers
+/* Every button is a woven panel; the name is kept for screen readers
    by the button's own label */
 #game-header .header-btn,
 #game-header .header-btn.home-btn,
 #game-header .header-btn.menu-btn,
 #game-header .header-btn.feedback-btn,
 #game-header .header-btn.portal-back-btn {
-  --cuff: color-mix(in oklch, var(--band-edge, var(--dye-indigo)) 88%, var(--ink));
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -255,32 +265,35 @@ html #game-header::after {
   inline-size: 46px;
   min-inline-size: 46px;
   max-inline-size: 46px;
-  block-size: 50px;
-  min-block-size: 50px;
+  block-size: 48px;
+  min-block-size: 48px;
   margin: 0;
   padding: 0;
   gap: 0;
-  color: oklch(86% 0.045 78);
-  background-color: var(--cuff);
+  color: var(--panel-ink);
+  background-color: var(--panel);
   background-image:
     linear-gradient(to bottom,
-      oklch(0% 0 0 / 0.32), oklch(100% 0 0 / 0.16) 30%, oklch(100% 0 0 / 0.06) 55%, oklch(0% 0 0 / 0.36)),
-    repeating-linear-gradient(90deg, oklch(0% 0 0 / 0.26) 0 1px, oklch(100% 0 0 / 0.05) 1px 2px, transparent 2px 3px);
+      var(--band-edge) 0 6px, transparent 6px calc(100% - 6px), var(--band-edge) calc(100% - 6px)),
+    linear-gradient(to bottom,
+      transparent 0 9px, var(--band-line) 9px 11px,
+      transparent 11px calc(100% - 11px), var(--band-line) calc(100% - 11px) calc(100% - 9px), transparent 0),
+    repeating-linear-gradient(90deg, oklch(0% 0 0 / 0.06) 0 1px, transparent 1px 3px),
+    var(--tex-grain);
   border: none;
-  border-radius: 2px;
+  border-radius: 0;
   outline: none;
   box-shadow:
-    inset 1px 0 0 oklch(100% 0 0 / 0.14),
-    inset -1px 0 0 oklch(0% 0 0 / 0.28),
-    1px 0 2px oklch(20% 0.04 45 / 0.35),
-    -1px 0 2px oklch(20% 0.04 45 / 0.25);
+    inset 1px 0 0 oklch(0% 0 0 / 0.12),
+    inset -1px 0 0 oklch(0% 0 0 / 0.12);
   filter: none;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
-/* Wraps at the band's own ends sit flush with it */
+/* Panels at the band's own ends sit flush with its rounded corners,
+   and a thin stitch parts the two panels at each end */
 #game-header .header-nav-left > .header-btn:first-child {
   border-start-start-radius: 4px;
   border-end-start-radius: 4px;
@@ -291,36 +304,49 @@ html #game-header::after {
   border-end-end-radius: 4px;
 }
 
+#game-header .header-btn + .header-btn::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block: 14px;
+  border-inline-start: 1.5px dashed color-mix(in oklch, var(--band-edge) 60%, transparent);
+}
+
 #game-header .header-btn .header-label {
   display: none;
 }
 
 
-.kp-header .kp-btn svg,
 #game-header .header-btn svg {
-  color: oklch(86% 0.045 78);
+  color: var(--panel-ink);
   inline-size: 22px;
   block-size: 22px;
-  filter: drop-shadow(0 1px 0 oklch(0% 0 0 / 0.35));
+  filter: drop-shadow(0 1px 0 oklch(100% 0 0 / 0.5));
+}
+
+.kp-header .kp-btn svg {
+  color: var(--panel-ink);
+  inline-size: 22px;
+  block-size: 22px;
+  filter: drop-shadow(0 1px 0 oklch(100% 0 0 / 0.5));
 }
 
 .kp-header .kp-btn:hover {
-  background-color: oklch(100% 0 0 / 0.14);
+  background: linear-gradient(transparent 11px, var(--panel-hover) 11px calc(100% - 11px), transparent 0);
 }
 
 .kp-header .kp-btn:active {
-  background-color: oklch(0% 0 0 / 0.18);
+  background: linear-gradient(transparent 11px, var(--panel-press) 11px calc(100% - 11px), transparent 0);
   transform: none;
   box-shadow: none;
 }
 
 #game-header .header-btn:hover {
-  background-color: color-mix(in oklch, var(--cuff) 86%, white);
+  background-color: var(--panel-hover);
 }
 
 #game-header .header-btn:active {
-  background-color: color-mix(in oklch, var(--cuff) 85%, black);
-  transform: translateY(1px);
+  background-color: var(--panel-press);
 }
 
 .kp-header .kp-btn:focus-visible,
@@ -384,11 +410,6 @@ html #game-header::after {
 }
 
 @media (max-width: 440px) {
-  #game-header .header-nav-left,
-  #game-header .header-nav-right {
-    gap: 6px;
-  }
-
   #game-header .header-btn,
   #game-header .header-btn.home-btn,
   #game-header .header-btn.menu-btn,
