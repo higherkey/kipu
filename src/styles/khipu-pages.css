@@ -168,8 +168,8 @@ html #game-header::before {
 /* ----------------------------------------
    In-game header: the same unit as the home header
    Cloth behind, a 48px woven band inset 16px from each side with
-   fringe at its ends, one cuff of wrapped thread at each end holding
-   the buttons as pale icons, and the game's name on a stitched label
+   fringe at its ends, each button a pale icon on its own wrap of
+   thread wound round the band, and the game's name on a stitched label
    centred on the band, with one plain line saying what the game is.
    ---------------------------------------- */
 html #game-header {
@@ -226,70 +226,73 @@ html #game-header::after {
   z-index: 1;
 }
 
-/* A cuff at each end of the band holds that end's buttons */
+/* Each button is its own wrap of thread wound round the band, sitting
+   a little proud of it, with a stretch of woven band showing between
+   wraps. The outer wraps sit at the band's ends, like the home cuffs. */
 #game-header .header-nav-left,
 #game-header .header-nav-right {
-  --cuff: color-mix(in oklch, var(--band-edge, var(--dye-indigo)) 88%, var(--ink));
   display: flex;
   align-self: center;
-  align-items: stretch;
+  align-items: center;
   block-size: 48px;
-  gap: 0;
-  background-color: var(--cuff);
-  background-image:
-    linear-gradient(to bottom, oklch(100% 0 0 / 0.22), transparent 45%, oklch(0% 0 0 / 0.24)),
-    repeating-linear-gradient(90deg, oklch(0% 0 0 / 0.22) 0 1px, transparent 1px 3px);
+  gap: 10px;
+  background: none;
+  border: none;
 }
 
-#game-header .header-nav-left {
-  border-start-start-radius: 4px;
-  border-end-start-radius: 4px;
-  border-inline-end: 1.5px dashed oklch(86% 0.045 78 / 0.55);
-}
-
-#game-header .header-nav-right {
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
-  border-inline-start: 1.5px dashed oklch(86% 0.045 78 / 0.55);
-}
-
-/* Every button is a square 48px icon in the cuff; the name is kept
-   for screen readers by the button's own label */
+/* Every button is a wrapped icon; the name is kept for screen readers
+   by the button's own label */
 #game-header .header-btn,
 #game-header .header-btn.home-btn,
 #game-header .header-btn.menu-btn,
 #game-header .header-btn.feedback-btn,
 #game-header .header-btn.portal-back-btn {
+  --cuff: color-mix(in oklch, var(--band-edge, var(--dye-indigo)) 88%, var(--ink));
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 48px;
-  min-inline-size: 48px;
-  max-inline-size: 48px;
-  block-size: 48px;
-  min-block-size: 48px;
+  inline-size: 46px;
+  min-inline-size: 46px;
+  max-inline-size: 46px;
+  block-size: 54px;
+  min-block-size: 54px;
   margin: 0;
   padding: 0;
   gap: 0;
   color: oklch(86% 0.045 78);
-  background: transparent;
+  background-color: var(--cuff);
+  background-image:
+    linear-gradient(to bottom, oklch(100% 0 0 / 0.26), transparent 40%, transparent 62%, oklch(0% 0 0 / 0.3)),
+    repeating-linear-gradient(90deg, oklch(0% 0 0 / 0.24) 0 1px, transparent 1px 3px);
   border: none;
-  border-radius: 0;
+  border-radius: 5px;
   outline: none;
-  box-shadow: none;
+  box-shadow:
+    inset 2px 0 2px -1px oklch(100% 0 0 / 0.18),
+    inset -2px 0 2px -1px oklch(0% 0 0 / 0.3),
+    0 2px 3px -1px oklch(30% 0.06 45 / 0.45);
   filter: none;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+/* Wraps at the band's own ends sit flush with it */
+#game-header .header-nav-left > .header-btn:first-child {
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+
+#game-header .header-nav-right > .header-btn:last-child {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
 }
 
 #game-header .header-btn .header-label {
   display: none;
 }
 
-#game-header .header-btn + .header-btn {
-  border-inline-start: 1.5px dashed oklch(86% 0.045 78 / 0.3);
-}
 
 .kp-header .kp-btn svg,
 #game-header .header-btn svg {
@@ -299,16 +302,23 @@ html #game-header::after {
   filter: drop-shadow(0 1px 0 oklch(0% 0 0 / 0.35));
 }
 
-.kp-header .kp-btn:hover,
-#game-header .header-btn:hover {
+.kp-header .kp-btn:hover {
   background-color: oklch(100% 0 0 / 0.14);
 }
 
-.kp-header .kp-btn:active,
-#game-header .header-btn:active {
+.kp-header .kp-btn:active {
   background-color: oklch(0% 0 0 / 0.18);
   transform: none;
   box-shadow: none;
+}
+
+#game-header .header-btn:hover {
+  background-color: color-mix(in oklch, var(--cuff) 86%, white);
+}
+
+#game-header .header-btn:active {
+  background-color: color-mix(in oklch, var(--cuff) 85%, black);
+  transform: translateY(1px);
 }
 
 .kp-header .kp-btn:focus-visible,
@@ -369,6 +379,23 @@ html #game-header::after {
   line-height: 1.15;
   letter-spacing: 0;
   color: var(--ink-soft);
+}
+
+@media (max-width: 440px) {
+  #game-header .header-nav-left,
+  #game-header .header-nav-right {
+    gap: 6px;
+  }
+
+  #game-header .header-btn,
+  #game-header .header-btn.home-btn,
+  #game-header .header-btn.menu-btn,
+  #game-header .header-btn.feedback-btn,
+  #game-header .header-btn.portal-back-btn {
+    inline-size: 42px;
+    min-inline-size: 42px;
+    max-inline-size: 42px;
+  }
 }
 
 @media (max-width: 380px) {
