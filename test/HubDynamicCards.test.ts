@@ -41,11 +41,15 @@ describe('Hub Dynamic Game Cards & Icons', () => {
     renderGameList('lab');
     const labCards = document.querySelectorAll('#game-list a');
     expect(labCards.length).toBe(registry.getByPortal('lab').length);
-    expect(labCards.length).toBe(11);
+    expect(labCards.length).toBe(14);
     expect(document.querySelector('#game-list a[data-game="catQuarters"]')?.getAttribute('href'))
       .toBe('/game/catQuarters');
     expect(document.querySelector('#game-list a[data-game="pawPantry"]')?.getAttribute('href'))
       .toBe('/game/pawPantry');
+    expect(document.querySelector('#game-list a[data-game="yarnPop"]')?.getAttribute('href'))
+      .toBe('/game/yarnPop');
+    expect(document.querySelector('#game-list a[data-game="patchPals"]')?.getAttribute('href'))
+      .toBe('/game/patchPals');
 
     renderGameList('busyBoard');
     const busyCards = document.querySelectorAll('#game-list a');

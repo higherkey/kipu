@@ -1,10 +1,12 @@
 import type { Game } from '../../core/Game';
+import { AudioController } from '../../core/AudioController';
 import { HapticController } from '../../core/HapticController';
 import { StateManager } from '../../core/StateManager';
 import { hint, LEVELS, makeBoard, neighbor, playSwap, seededRandom, SIZE, TREATS } from './PantryRules';
 import './PawPantryGame.css';
 
 const PROGRESS_KEY = 'pawPantryCompleted';
+const NOTES = ['C5', 'E5', 'G5', 'A5', 'C6'];
 const DIRECTIONS: Record<string, [number, number]> = {
   ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
 };
@@ -256,6 +258,7 @@ export class PawPantryGame implements Game {
     const turn = playSwap(this.board, a, b, this.random);
     if (!turn) {
       this.status.textContent = 'That swap makes no match. Try another pair.';
+      AudioController.getInstance().play('synth:click', 'C4');
       this.renderTiles();
       return;
     }
@@ -265,6 +268,7 @@ export class PawPantryGame implements Game {
     this.elapsed = 0;
     this.status.textContent = '';
     HapticController.getInstance().lightTap();
+    AudioController.getInstance().play('synth:pluck', NOTES[0]);
     if (this.reducedMotion) this.finishTurn();
     else this.render();
   }
@@ -275,6 +279,9 @@ export class PawPantryGame implements Game {
     if (this.elapsed < 175) return;
     this.elapsed -= 175;
     this.wave++;
+    if (this.wave < this.turn.waves.length) {
+      AudioController.getInstance().play('synth:pluck', NOTES[Math.min(NOTES.length - 1, this.wave)]);
+    }
     if (this.wave === this.turn.waves.length) this.finishTurn();
     else this.renderTiles();
   }
@@ -297,6 +304,7 @@ export class PawPantryGame implements Game {
       }
       this.status.textContent = this.level === LEVELS.length - 1 ? 'Every pantry is stocked!' : 'Pantry stocked! Next level unlocked.';
       HapticController.getInstance().success();
+      AudioController.getInstance().play('synth:bell', 'C6');
     } else if (!this.moves) {
       this.outcome = 'lost';
       this.status.textContent = 'Out of moves. Restart for another try.';

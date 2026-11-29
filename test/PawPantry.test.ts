@@ -3,6 +3,10 @@ import { StateManager } from '../src/core/StateManager';
 import { PawPantryGame } from '../src/games/pawPantry/PawPantryGame';
 import { hint, LEVELS, makeBoard, neighbor, playSwap, seededRandom, SIZE } from '../src/games/pawPantry/PantryRules';
 
+vi.mock('../src/core/AudioController', () => ({
+  AudioController: { getInstance: () => ({ play: vi.fn() }) },
+}));
+
 vi.mock('../src/core/HapticController', () => ({
   HapticController: { getInstance: () => ({ lightTap: vi.fn(), success: vi.fn() }) },
 }));

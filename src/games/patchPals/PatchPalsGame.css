@@ -1,0 +1,191 @@
+.patch-pals {
+  --patch-paper: var(--paper, oklch(96.5% 0.025 82));
+  --patch-sand: var(--sand, oklch(90.5% 0.04 74));
+  --patch-edge: var(--paper-edge, oklch(84% 0.045 72));
+  --patch-ink: var(--ink, oklch(27% 0.035 50));
+  --patch-soft: var(--ink-soft, oklch(46% 0.035 55));
+  --patch-accent: var(--dye-cochineal, oklch(52% 0.15 30));
+  position: absolute;
+  inset-block: var(--header-height, 64px) 0;
+  inset-inline: 0;
+  overflow: auto;
+  touch-action: pan-y;
+  background-color: var(--patch-sand);
+  background-image: var(--tex-fiber, none), var(--tex-grain, none);
+  color: var(--patch-ink);
+  font: 1rem/1.45 "Segoe UI", system-ui, sans-serif;
+}
+
+.menu-open .patch-pals,
+.parental-gate-open .patch-pals {
+  pointer-events: none;
+}
+
+/* One natural dye per kind; the motif is stitched in undyed cream on top. */
+.patch-pals [data-kind="0"] { --patch-dye: oklch(42% 0.10 262); }
+.patch-pals [data-kind="1"] { --patch-dye: oklch(52% 0.15 30); }
+.patch-pals [data-kind="2"] { --patch-dye: oklch(58% 0.09 210); }
+.patch-pals [data-kind="3"] { --patch-dye: oklch(53% 0.09 138); }
+.patch-pals [data-kind="4"] { --patch-dye: oklch(66% 0.13 75); }
+.patch-pals [data-kind="5"] { --patch-dye: oklch(48% 0.03 60); }
+.patch-pals [data-kind="6"] { --patch-dye: oklch(44% 0.10 330); }
+.patch-pals [data-kind="7"] { --patch-dye: oklch(56% 0.12 50); }
+
+.patch-layout {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 30rem;
+  margin-inline: auto;
+  padding: 1rem 8px max(1rem, env(safe-area-inset-bottom));
+}
+
+.patch-intro h1 {
+  margin-block: 0.25rem;
+  font: 700 clamp(2.25rem, 6vw, 4.25rem)/0.95 "Sitka Heading", Cambria, Georgia, serif;
+  letter-spacing: -0.045em;
+}
+
+.patch-intro p { margin-block: 0.5rem; max-inline-size: 40ch; }
+.patch-intro label { display: block; font-weight: 750; margin-block-end: 0.25rem; }
+
+.patch-play {
+  padding: 0.5rem;
+  border: 1px dashed var(--stitch, var(--patch-edge));
+  border-radius: 10px;
+  background: var(--patch-paper);
+  box-shadow: var(--tag-shadow, 0 6px 14px -6px oklch(35% 0.06 50 / 0.35));
+}
+
+.patch-hud { padding: 0.25rem 0.5rem 0.5rem; }
+.patch-hud span { display: block; font-size: 0.875rem; font-weight: 750; color: var(--patch-soft); }
+.patch-hud strong { display: block; font-size: 1.6rem; line-height: 1; }
+
+/* The cushion: quilted cloth the patches rest on. */
+.patch-cushion {
+  position: relative;
+  aspect-ratio: 12 / 8;
+  margin: 0.5rem;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, oklch(80% 0.05 70 / 0.35) 14px 15px),
+    repeating-linear-gradient(-45deg, transparent 0 14px, oklch(80% 0.05 70 / 0.35) 14px 15px),
+    oklch(88% 0.05 72);
+  box-shadow: inset 0 0 0 3px oklch(78% 0.06 66), inset 0 0 0 5px oklch(92% 0.03 80);
+  user-select: none;
+}
+
+.patch-pals button.patch-tile {
+  position: absolute;
+  inset-inline-start: calc(var(--x) / 12 * 100%);
+  inset-block-start: calc(var(--y) / 8 * 100%);
+  inline-size: calc(100% / 6);
+  block-size: 25%;
+  display: grid;
+  place-items: center;
+  padding: 7%;
+  border: 2px dashed oklch(94% 0.03 82 / 0.75);
+  border-radius: 9px;
+  outline: 3px solid var(--patch-dye);
+  outline-offset: -1px;
+  background: var(--patch-dye);
+  color: oklch(95% 0.03 82);
+  box-shadow: 0 3px 4px -1px oklch(30% 0.06 45 / 0.45);
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+
+.patch-pals button.patch-tile[data-layer="1"] { z-index: 1; transform: translate(-2px, -2px); }
+.patch-pals button.patch-tile[data-layer="2"] { z-index: 2; transform: translate(-4px, -4px); }
+.patch-pals button.patch-tile[data-layer="3"] { z-index: 3; transform: translate(-6px, -6px); }
+
+.patch-pals button.patch-tile.patch-covered {
+  filter: brightness(0.62) saturate(0.7);
+  cursor: default;
+}
+
+.patch-pals button.patch-tile svg { inline-size: 100%; block-size: 100%; }
+
+.patch-pals button.patch-tile:focus-visible {
+  z-index: 5;
+  outline: 3px solid var(--patch-ink);
+  outline-offset: 2px;
+}
+
+.patch-basket-wrap { display: grid; gap: 0.25rem; padding-inline: 0.5rem; }
+.patch-basket-wrap > span { font-size: 0.875rem; font-weight: 750; color: var(--patch-soft); }
+
+/* The sewing basket: woven cane with seven spots. */
+.patch-basket {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(90deg, oklch(66% 0.08 66) 0 6px, oklch(58% 0.08 60) 6px 8px),
+    oklch(62% 0.08 64);
+  box-shadow: inset 0 -3px oklch(48% 0.07 55);
+}
+
+.patch-slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-block-size: 36px;
+  padding: 12%;
+  border-radius: 6px;
+  background: var(--patch-dye);
+  color: oklch(95% 0.03 82);
+  animation: patch-drop 160ms ease-out both;
+}
+
+.patch-slot svg { inline-size: 100%; block-size: 100%; }
+.patch-slot-empty { background: oklch(85% 0.04 72 / 0.7); animation: none; box-shadow: inset 0 1px 3px oklch(40% 0.06 50 / 0.35); }
+
+@keyframes patch-drop {
+  from { transform: translateY(-30%) scale(0.8); opacity: 0.4; }
+}
+
+.patch-status { min-block-size: 2.9em; margin: 0.5rem 0.5rem 0.25rem; }
+.patch-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-inline: 0.5rem; }
+
+.patch-pals :is(select, .patch-actions button) {
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--patch-edge);
+  border-radius: 6px;
+  background: var(--patch-paper);
+  color: var(--patch-ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.patch-pals .patch-actions button.patch-next { background: var(--patch-accent); border-color: var(--patch-accent); color: var(--patch-paper); }
+.patch-pals .patch-actions button:disabled { color: var(--patch-edge); }
+.patch-pals .patch-actions button:enabled { cursor: pointer; }
+.patch-pals :is(.patch-actions button, select):focus-visible { outline: 3px solid var(--patch-accent); outline-offset: 2px; }
+
+@media (min-width: 750px) {
+  .patch-layout { grid-template-columns: minmax(15rem, 21rem) minmax(24rem, 32rem); max-inline-size: 58rem; gap: 2rem; padding-inline: 1.5rem; padding-block-start: 1.5rem; }
+}
+
+@media (max-width: 749px) {
+  .patch-intro {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+  .patch-intro h1 { grid-column: 1 / -1; margin: 0; }
+  .patch-intro p { grid-column: 1 / -1; margin: 0; max-inline-size: none; }
+  .patch-intro label { margin: 0; }
+  .patch-intro select { justify-self: start; max-inline-size: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patch-slot { animation: none; }
+  .patch-pals button.patch-tile { transition: none; }
+}

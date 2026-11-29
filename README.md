@@ -100,6 +100,9 @@ Kipu uses a three-tier design framework:
 | `digitalLiteBrite` | Digital Lite-Brite | Trace a glowing path by placing colored pins. Snapping haptics. |
 | `trashSorcerer` | Trash Sorcerer | Flick trash items into the correct recycling bin. Velocity-based gesture detection. |
 | `fortressMath` | Fortress Math (POC) | Ages roughly 6–10: add defenses, capture adjacent regions, and hold five regions against two local bots. |
+| `pawPantry` | Paw Pantry | Cat treat match-3: swap neighbours to line up 3 treats and fill the pantry in four levels. |
+| `yarnPop` | Yarn Pop | Cat yarn bubble-pop: aim and toss yarn balls up to the cord; 3 of a colour unravel, and misses lower the cord. |
+| `patchPals` | Patch Pals | Cat tile trios: pick uncovered patches into a 7-spot basket; 3 alike are stitched away. |
 
 ---
 
