@@ -25,10 +25,10 @@ html #game-header {
 .kp-band,
 html #game-header,
 #game-header[data-portal] {
-  --panel: color-mix(in oklab, var(--band-accent) 22%, var(--paper));
+  --panel: color-mix(in oklab, var(--band-edge) 16%, var(--paper));
   --panel-ink: color-mix(in oklch, var(--band-edge) 75%, var(--ink));
-  --panel-hover: color-mix(in oklab, var(--band-accent) 36%, var(--paper));
-  --panel-press: color-mix(in oklab, var(--band-accent) 48%, var(--paper));
+  --panel-hover: color-mix(in oklab, var(--band-edge) 28%, var(--paper));
+  --panel-press: color-mix(in oklab, var(--band-edge) 38%, var(--paper));
 }
 
 .kp-band[data-portal],

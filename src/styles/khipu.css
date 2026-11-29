@@ -111,10 +111,10 @@
   --band-edge: color-mix(in oklab, var(--dye-indigo) 72%, var(--sand));
   --band-accent: color-mix(in oklab, var(--dye-cochineal) 62%, var(--sand));
   --band-line: color-mix(in oklab, var(--dye-ochre) 70%, var(--sand));
-  --panel: color-mix(in oklab, var(--band-accent) 22%, var(--paper));
+  --panel: color-mix(in oklab, var(--band-edge) 16%, var(--paper));
   --panel-ink: color-mix(in oklch, var(--band-edge) 75%, var(--ink));
-  --panel-hover: color-mix(in oklab, var(--band-accent) 36%, var(--paper));
-  --panel-press: color-mix(in oklab, var(--band-accent) 48%, var(--paper));
+  --panel-hover: color-mix(in oklab, var(--band-edge) 28%, var(--paper));
+  --panel-press: color-mix(in oklab, var(--band-edge) 38%, var(--paper));
   max-inline-size: 880px;
   margin-block-end: 1.5rem;
 }
@@ -133,10 +133,10 @@
 #navigation-shell.portal-busyBoard .menu-header {
   --band-edge: color-mix(in oklab, color-mix(in oklch, var(--dye) 85%, var(--ink)) 72%, var(--sand));
   --band-accent: color-mix(in oklab, var(--dye) 62%, var(--sand));
-  --panel: color-mix(in oklab, var(--band-accent) 22%, var(--paper));
+  --panel: color-mix(in oklab, var(--band-edge) 16%, var(--paper));
   --panel-ink: color-mix(in oklch, var(--band-edge) 75%, var(--ink));
-  --panel-hover: color-mix(in oklab, var(--band-accent) 36%, var(--paper));
-  --panel-press: color-mix(in oklab, var(--band-accent) 48%, var(--paper));
+  --panel-hover: color-mix(in oklab, var(--band-edge) 28%, var(--paper));
+  --panel-press: color-mix(in oklab, var(--band-edge) 38%, var(--paper));
 }
 
 /* The band's weave. Each end holds a plain panel woven into the band
@@ -153,6 +153,8 @@
     linear-gradient(to bottom,
       transparent 0 9px, var(--band-line) 9px 11px,
       transparent 11px calc(100% - 11px), var(--band-line) calc(100% - 11px) calc(100% - 9px), transparent 0),
+    /* the weave runs over the panels too */
+    repeating-linear-gradient(90deg, oklch(0% 0 0 / 0.06) 0 1px, transparent 1px 3px),
     /* the plain panel at each end, where the icons sit */
     linear-gradient(var(--panel), var(--panel)),
     linear-gradient(var(--panel), var(--panel)),
@@ -166,16 +168,19 @@
     var(--tex-grain);
   --band-sizes:
     auto, auto,
+    auto,
     48px 100%, 48px 100%,
     14px 14px, 14px 14px, 14px 14px, 14px 14px,
     auto, auto;
   --band-positions:
     0 0, 0 0,
+    0 0,
     left 0 top 0, right 0 top 0,
     -7px 50%, -7px 50%, 0 50%, 0 50%,
     0 0, 0 0;
   --band-repeats:
     no-repeat, no-repeat,
+    repeat,
     no-repeat, no-repeat,
     repeat-x, repeat-x, repeat-x, repeat-x,
     repeat, repeat;
