@@ -1,5 +1,7 @@
 import './style.css';
+import './styles/khipu.css';
 import './ui/NotFound.css';
+import './styles/khipu-pages.css';
 import { registerSW } from 'virtual:pwa-register';
 import { Icons } from './ui/Icons';
 import { IdleManager } from './core/IdleManager';
@@ -10,11 +12,21 @@ import { Router } from './core/Router';
 import { LoadingOverlay } from './ui/LoadingOverlay';
 import { AudioController } from './core/AudioController';
 import { ToneAudioController } from './core/ToneAudioController';
+import { HapticController } from './core/HapticController';
 import { GameRegistry } from './core/GameRegistry';
+import { ParentalGate } from './ui/ParentalGate';
+import { SettingsView } from './ui/SettingsView';
+import { CelebrationOverlay } from './ui/CelebrationOverlay';
+
+// Initialize High Contrast mode immediately if active
+if (typeof localStorage !== 'undefined' && localStorage.getItem('kipu_high_contrast') === 'true') {
+  document.documentElement.classList.add('high-contrast');
+}
 
 // Global audio initialization on first user interaction
 const initAudioOnInteraction = () => {
   ToneAudioController.getInstance().init();
+  HapticController.getInstance().unlockAudioContext();
   window.removeEventListener('pointerdown', initAudioOnInteraction);
   window.removeEventListener('touchstart', initAudioOnInteraction);
 };
@@ -36,6 +48,7 @@ let activeGame: Game | null = null;
 let activeGameId: string | null = null;
 let gameLoop: GameLoop | null = null;
 let gameUI: GameUI | null = null;
+let settingsView: SettingsView | null = null;
 let idleManager: IdleManager | null = null;
 let router: Router | null = null;
 let loadingOverlay: LoadingOverlay | null = null;
@@ -88,41 +101,76 @@ const featuredGames = [
 let currentHeroIndex = 0;
 let heroInterval: any = null;
 
+export function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Number of game dyes and woven motifs defined in styles/khipu.css. */
+const GAME_DYE_COUNT = 10;
+const GAME_MOTIF_COUNT = 6;
+
+export function renderGameList(portalId?: string): void {
+  const container = document.getElementById('game-list');
+  if (!container) return;
+
+  const registry = GameRegistry.getInstance();
+  const allGames = registry.getAll();
+  const games = portalId && portalId !== 'all'
+    ? allGames.filter(g => g.portal === portalId)
+    : allGames;
+
+  container.innerHTML = games.map((game, index) => {
+    const iconSvg = (game.icon in Icons)
+      ? Icons[game.icon as keyof typeof Icons]
+      : (Icons.settings || '');
+
+    // Each card gets its own dye and woven motif. Cycling by position keeps
+    // neighbours on the same page from ever sharing a look.
+    const dye = index % GAME_DYE_COUNT;
+    const motif = index % GAME_MOTIF_COUNT;
+
+    return `
+      <a href="/game/${game.id}" data-game="${game.id}" data-portal="${game.portal}" data-category="${game.category}" data-dye="${dye}" data-motif="${motif}" role="menuitem">
+        <span class="icon">${iconSvg}</span>
+        <span class="game-label">
+          <span class="game-title">${escapeHtml(game.name)}</span>
+          <span class="game-subtitle">${escapeHtml(game.tagline ?? game.subtitle)}</span>
+        </span>
+      </a>
+    `.trim();
+  }).join('');
+}
+
+/**
+ * Ties one knot on each portal's pendant string per game in that portal,
+ * the way a khipu records a count, and writes the count on the portal tag.
+ */
+export function renderPortalKnots(): void {
+  const registry = GameRegistry.getInstance();
+  document.querySelectorAll<HTMLElement>('[data-knots-for]').forEach((el) => {
+    const portal = el.dataset.knotsFor as 'sandbox' | 'workshop' | 'lab' | 'busyBoard';
+    const count = registry.getByPortal(portal).length;
+    el.innerHTML = '<span class="knot"></span>'.repeat(count);
+  });
+  document.querySelectorAll<HTMLElement>('[data-count-for]').forEach((el) => {
+    const portal = el.dataset.countFor as 'sandbox' | 'workshop' | 'lab' | 'busyBoard';
+    const count = registry.getByPortal(portal).length;
+    el.textContent = `${count} ${count === 1 ? 'game' : 'games'}`;
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const navShell = document.getElementById('navigation-shell');
   const gameCanvas = document.getElementById('game-canvas') as HTMLCanvasElement;
-  const gameButtons = document.querySelectorAll('#game-list button, #game-list a');
 
-  // Inject Icons into menu items
-  gameButtons.forEach(button => {
-    const gameId = (button as HTMLElement).dataset.game;
-    const iconContainer = button.querySelector('.icon');
-    if (iconContainer && gameId) {
-      const iconMap: Record<string, string> = {
-        noButton: 'no',
-        bubbleWrap: 'bubble',
-        balloonPop: 'balloon',
-        colorMixer: 'palette',
-        colorDropper: 'droplet',
-        bugCatcher: 'bug',
-        soundMemory: 'music',
-        marblePipe: 'pipe',
-        soundBoard: 'sound',
-        particlePhysics: 'particle',
-        switchboard: 'settings',
-        luminaryBoard: 'bulb',
-        luminaryBoardTone: 'bulb',
-        mechanicalWorkshop: 'settings',
-        kineticSandbox: 'particle',
-        pawana: 'feather',
-        suyu: 'regions',
-      };
-      const iconKey = iconMap[gameId];
-      if (iconKey && iconKey in Icons) {
-        iconContainer.innerHTML = Icons[iconKey as keyof typeof Icons];
-      }
-    }
-  });
+  // Render initial dynamic game cards from GameRegistry
+  renderGameList();
+  renderPortalKnots();
 
   // Setup Hero Banner dots indicators
   const dotsContainer = document.getElementById('hero-dots');
@@ -182,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadingOverlay = new LoadingOverlay();
 
   idleManager = new IdleManager(60000, () => {
-    if (activeGame && gameUI) {
+    if (activeGame && gameUI && !gameUI.isFeedbackOpen()) {
       gameUI.pause();
       gameUI.openMenu();
     }
@@ -201,6 +249,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Setup Router
   router = new Router();
+
+  // Navigation Guards
+  router.beforeEach(async (to, from) => {
+    // 1. Leaving a game (back, home, browser back) goes straight through with
+    //    no grown-ups check. An open feedback panel closes first.
+    if (from && from.startsWith('/game/') && to !== from) {
+      if (gameUI?.closeFeedback(true)) return false;
+    }
+
+    // 2. Guard protected Settings route per Issues #16, #28
+    const normalizedTo = router ? router.normalizePath(to) : to.replace(/^#/, '').replace(/^\/?/, '/');
+    if (normalizedTo === '/settings' || normalizedTo.startsWith('/settings')) {
+      return new Promise<boolean>((resolve) => {
+        ParentalGate.getInstance().verify(
+          () => resolve(true),
+          () => resolve(false)
+        );
+      });
+    }
+
+    return true;
+  });
 
   router.addRoute('/', () => {
     const notFound = document.getElementById('not-found-screen');
@@ -266,16 +336,8 @@ document.addEventListener('DOMContentLoaded', () => {
       gameListEl.classList.remove('hidden');
     }
 
-    // Filter games by portal
-    const gameCards = document.querySelectorAll('#game-list a');
-    gameCards.forEach(card => {
-      const cardPortal = (card as HTMLElement).dataset.portal;
-      if (cardPortal === portalId) {
-        card.classList.remove('hidden');
-      } else {
-        card.classList.add('hidden');
-      }
-    });
+    // Render filtered game cards for selected portal
+    renderGameList(portalId);
 
     // Update Header and show Back Button
     const mainTitle = document.getElementById('main-title');
@@ -357,6 +419,57 @@ document.addEventListener('DOMContentLoaded', () => {
     updateTabBarActiveState(`/game/${gameId}`);
   });
 
+  router.addRoute('/settings', () => {
+    const notFound = document.getElementById('not-found-screen');
+    notFound?.classList.add('hidden');
+
+    cleanupActiveGame();
+
+    navShell?.classList.add('hidden');
+    gameCanvas?.classList.add('hidden');
+    gameCanvas?.classList.remove('with-hud');
+
+    // Stop hero rotation
+    if (heroInterval) {
+      clearInterval(heroInterval);
+      heroInterval = null;
+    }
+
+    if (settingsView) {
+      settingsView.unmount();
+      settingsView = null;
+    }
+
+    settingsView = new SettingsView({
+      onBack: () => {
+        router?.navigate('/');
+      },
+      onSoundToggle: (enabled) => {
+        soundEnabled = enabled;
+        localStorage.setItem('soundEnabled', String(enabled));
+        if (activeGame?.setSoundEnabled) {
+          activeGame.setSoundEnabled(enabled);
+        }
+        AudioController.getInstance().updateMuteState();
+      },
+      onVibrationToggle: (enabled) => {
+        vibrationEnabled = enabled;
+        localStorage.setItem('vibrationEnabled', String(enabled));
+        if (activeGame?.setVibrationEnabled) {
+          activeGame.setVibrationEnabled(enabled);
+        }
+      },
+      onHighContrastToggle: (enabled) => {
+        document.documentElement.classList.toggle('high-contrast', enabled);
+      },
+    });
+
+    const appEl = document.getElementById('app') || document.body;
+    settingsView.mount(appEl);
+
+    updateTabBarActiveState('/settings');
+  });
+
   router.addRoute('*', () => {
     cleanupActiveGame();
 
@@ -369,9 +482,16 @@ document.addEventListener('DOMContentLoaded', () => {
       notFound.id = 'not-found-screen';
       notFound.className = 'not-found-container';
       notFound.innerHTML = `
-        <h2>404</h2>
-        <p>This game could not be found.</p>
-        <a href="/" class="back-home-btn">Go Back Home</a>
+        <header class="kp-header">
+          <div class="kp-band" aria-hidden="true"></div>
+          <div class="kp-nav">
+            <div><a href="/" class="kp-btn" aria-label="Back to all games">${Icons.back}<span class="btn-label">Home</span></a></div>
+            <div><h1 class="kp-label">Lost string</h1></div>
+            <div></div>
+          </div>
+          <p class="kp-tagline">We couldn't find that game.</p>
+        </header>
+        <a href="/" class="back-home-btn">Back to all games</a>
       `;
       document.getElementById('app')?.appendChild(notFound);
     } else {
@@ -386,10 +506,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tabBar) return;
 
     const isGame = currentPath.startsWith('/game/');
+    const isSettings = currentPath === '/settings' || currentPath.startsWith('/settings');
     const notFoundEl = document.getElementById('not-found-screen');
     const isNotFound = notFoundEl && !notFoundEl.classList.contains('hidden');
     
-    if (isGame || isNotFound || currentPath === '*') {
+    if (isGame || isNotFound || isSettings || currentPath === '*') {
       tabBar.classList.add('hidden');
     } else {
       tabBar.classList.remove('hidden');
@@ -440,7 +561,9 @@ function startGame(gameId: string, canvas: HTMLCanvasElement) {
 
   // Create the unified Game UI
   gameUI = new GameUI({
+    gameId,
     gameName,
+    gameSubtitle: gameInfo.tagline ?? gameInfo.subtitle,
     portalId,
     portalName,
     onPortalBack: () => {
@@ -475,6 +598,9 @@ function startGame(gameId: string, canvas: HTMLCanvasElement) {
       if (activeGame?.setVibrationEnabled) {
         activeGame.setVibrationEnabled(enabled);
       }
+    },
+    onSettingsNav: () => {
+      router?.navigate('/settings');
     },
   });
   gameUI.mount();
@@ -524,6 +650,15 @@ function exitToHome() {
 }
 
 function cleanupActiveGame() {
+  CelebrationOverlay.getInstance().clear();
+  if (settingsView) {
+    settingsView.unmount();
+    settingsView = null;
+  }
+  document.body.classList.remove('parental-gate-open');
+  const canvas = document.getElementById('game-canvas');
+  canvas?.classList.remove('interaction-locked');
+
   if (activeGame) {
     activeGame.destroy();
     activeGame = null;
@@ -541,9 +676,20 @@ function cleanupActiveGame() {
   }
 }
 
+function getHeaderHeight(): number {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return 64;
+  const val = getComputedStyle(document.documentElement).getPropertyValue('--header-height').trim();
+  const parsed = parseInt(val, 10);
+  if (!Number.isNaN(parsed) && parsed > 0) {
+    return parsed;
+  }
+  return window.innerWidth <= 440 ? 56 : 64;
+}
+
 function resizeCanvas(canvas: HTMLCanvasElement) {
   canvas.width = window.innerWidth;
-  // Account for HUD height
-  canvas.height = window.innerHeight - 60;
+  // Account for HUD height dynamically matching --header-height
+  const headerHeight = canvas.classList.contains('with-hud') ? getHeaderHeight() : 0;
+  canvas.height = window.innerHeight - headerHeight;
 }
 

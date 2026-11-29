@@ -3,7 +3,7 @@
 > A tactile, sensory, and educational mini-game suite for children — inspired by the Andean khipu, the knot-based recording system of the Incan Empire.
 
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/richardlitt/standard-readme)
-[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=flat-square)](https://kipu-games.eight1fivedesign.com/)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=flat-square)](https://kipu.eight1fivedesign.com/)
 [![Build Status](https://github.com/higherkey/kipu/actions/workflows/build.yml/badge.svg)](https://github.com/higherkey/kipu/actions/workflows/build.yml)
 [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite)](https://vite.dev/)
 [![TypeScript 6](https://img.shields.io/badge/TypeScript-6-007ACC?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
@@ -93,12 +93,13 @@ Kipu uses a three-tier design framework:
 
 | ID | Name | Description |
 |----|------|-------------|
-| `equationTower` | Equation Tower | Stack numbered blocks to match a target equation sum. Matter.js physics. |
+| `equationTower` | Equation Tower | Blocks are as tall as their number; stack them to reach the target line, and the tower spells out the sum. |
 | `marblePipeRun` | Marble Pipe Run | Connect pipe pieces on a grid so a marble can travel from start to finish. |
 | `soundMemory` | Sound Memory | Simon-style auditory pattern recognition. Animal icons pulse when they make their sound. |
 | `cloudShapeFinder` | Cloud Shape Finder | Find procedurally generated shapes hidden in clouds. Low-stress discovery mechanics. |
 | `digitalLiteBrite` | Digital Lite-Brite | Trace a glowing path by placing colored pins. Snapping haptics. |
 | `trashSorcerer` | Trash Sorcerer | Flick trash items into the correct recycling bin. Velocity-based gesture detection. |
+| `fortressMath` | Fortress Math (POC) | Ages roughly 6–10: add defenses, capture adjacent regions, and hold five regions against two local bots. |
 
 ---
 
@@ -129,6 +130,10 @@ Kipu uses a three-tier design framework:
 ```bash
 npm run dev
 ```
+
+Cat Quarters builds new puzzles on the device, in a web worker, so it works offline. Pick a size from 5 × 5 to 10 × 10 under "New puzzle size". Every board has exactly one solution, and room sizes are bounded by the board (at least 3 tiles, 2 on 5 × 5, and at most 1.6 times the width) so no room gives its cat away or swallows the board. Generated boards are saved in the browser and stay in the puzzle picker.
+
+The Pages Function at `/api/cat-quarters/puzzle?size=7` uses the same generator. The game no longer calls it.
 
 ### Production Build
 

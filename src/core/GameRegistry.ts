@@ -25,11 +25,18 @@ import { TypographyBoardGame } from '../games/busyBoard/TypographyBoardGame';
 import { KineticSandboxGame } from '../games/busyBoard/KineticSandboxGame';
 import { PawanaGame } from '../games/pawana/PawanaGame';
 import { SuyuGame } from '../games/suyu/SuyuGame';
+import { CameraGame } from '../games/camera/CameraGame';
+import { FortressMathGame } from '../games/fortressMath/FortressMathGame';
+import { CatQuartersGame } from '../games/catQuarters/CatQuartersGame';
+
+import { ToneGardenGame, PatternLoomGame, TrackSketcherGame } from '../games/musicExperiments/MusicExperiments';
 
 export interface GameRegistration {
   id: string;
   name: string;
   subtitle: string;
+  /** Plain one-line "what it is", shown under the name in the game header. */
+  tagline?: string;
   portal: 'sandbox' | 'workshop' | 'lab' | 'busyBoard';
   icon: string;
   category: 'sensory' | 'brain' | 'action'; // Legacy v3 categories
@@ -58,6 +65,7 @@ export class GameRegistry {
         id: 'noButton',
         name: 'Eeno',
         subtitle: 'The "No" Button',
+        tagline: 'Say no in many languages',
         portal: 'sandbox',
         icon: 'no',
         category: 'sensory',
@@ -68,6 +76,7 @@ export class GameRegistry {
         id: 'bubbleWrap',
         name: 'Poka',
         subtitle: 'Bubble Wrap',
+        tagline: 'Pop the bubbles',
         portal: 'sandbox',
         icon: 'bubble',
         category: 'sensory',
@@ -78,6 +87,7 @@ export class GameRegistry {
         id: 'balloonPop',
         name: 'Tapa',
         subtitle: 'Balloon Pop',
+        tagline: 'Pop the floating balloons',
         portal: 'workshop',
         icon: 'balloon',
         category: 'sensory',
@@ -88,6 +98,7 @@ export class GameRegistry {
         id: 'colorDropper',
         name: 'Sutuy',
         subtitle: 'Color Dropper',
+        tagline: 'Drop and merge paint',
         portal: 'workshop',
         icon: 'droplet',
         category: 'brain',
@@ -98,6 +109,7 @@ export class GameRegistry {
         id: 'colorMixer',
         name: 'Maka',
         subtitle: 'Color Mixer',
+        tagline: 'Mix paint with your finger',
         portal: 'workshop', // Maka is Workshop
         icon: 'palette',
         category: 'brain',
@@ -108,6 +120,7 @@ export class GameRegistry {
         id: 'bugCatcher',
         name: 'Nuko',
         subtitle: 'Bug Catcher',
+        tagline: 'Find the hidden bugs',
         portal: 'workshop',
         icon: 'bug',
         category: 'action',
@@ -118,6 +131,7 @@ export class GameRegistry {
         id: 'soundMemory',
         name: 'Yuyay',
         subtitle: 'Sound Memory',
+        tagline: 'Listen, then repeat the tune',
         portal: 'workshop',
         icon: 'music',
         category: 'brain',
@@ -128,6 +142,7 @@ export class GameRegistry {
         id: 'marblePipe',
         name: 'Marble Pipe',
         subtitle: 'Logic Puzzle',
+        tagline: 'Build a marble run',
         portal: 'lab',
         icon: 'pipe',
         category: 'brain',
@@ -138,6 +153,7 @@ export class GameRegistry {
         id: 'soundBoard',
         name: 'Sound Board',
         subtitle: 'Audio Patterns',
+        tagline: 'Tap pads to make sounds',
         portal: 'sandbox',
         icon: 'sound',
         category: 'sensory',
@@ -148,6 +164,7 @@ export class GameRegistry {
         id: 'particlePhysics',
         name: 'Particle Play',
         subtitle: 'Physics Sandbox',
+        tagline: 'Draw sparks that fall',
         portal: 'sandbox',
         icon: 'particle',
         category: 'action',
@@ -158,6 +175,7 @@ export class GameRegistry {
         id: 'switchboard',
         name: 'The Switchboard',
         subtitle: 'Toggles & Swaps',
+        tagline: 'Flip switches and dials',
         portal: 'busyBoard',
         icon: 'settings',
         category: 'sensory',
@@ -168,6 +186,7 @@ export class GameRegistry {
         id: 'luminaryBoard',
         name: 'The Luminary Board',
         subtitle: 'Dimmers & Color Matrices (Web Audio)',
+        tagline: 'Dim and color the lights',
         portal: 'busyBoard',
         icon: 'bulb',
         category: 'sensory',
@@ -178,6 +197,7 @@ export class GameRegistry {
         id: 'luminaryBoardTone',
         name: 'The Luminary Board (Tone.js)',
         subtitle: 'Tone.js Synthesizer Studio',
+        tagline: 'Light board with synth sounds',
         portal: 'busyBoard',
         icon: 'bulb',
         category: 'sensory',
@@ -188,6 +208,7 @@ export class GameRegistry {
         id: 'mechanicalWorkshop',
         name: 'The Mechanical Workshop',
         subtitle: 'Latches, Links, & Gears',
+        tagline: 'Gears, latches and locks',
         portal: 'busyBoard',
         icon: 'settings', // Reusing settings icon
         category: 'sensory',
@@ -198,6 +219,7 @@ export class GameRegistry {
         id: 'cloudShape',
         name: 'Cloud Shape Finder',
         subtitle: 'Procedural Sky & Animals',
+        tagline: 'Turn clouds into animals',
         portal: 'sandbox',
         icon: 'cloud',
         category: 'sensory',
@@ -208,6 +230,7 @@ export class GameRegistry {
         id: 'liteBrite',
         name: 'Digital Lite Brite',
         subtitle: 'Glowing Peg Matrix',
+        tagline: 'Make art with glowing pegs',
         portal: 'workshop',
         icon: 'sparkles',
         category: 'sensory',
@@ -218,6 +241,7 @@ export class GameRegistry {
         id: 'animalChoir',
         name: 'Animal Choir',
         subtitle: 'Rhythm Grid Sequencer',
+        tagline: 'Make songs with animals',
         portal: 'workshop',
         icon: 'music',
         category: 'brain',
@@ -228,16 +252,18 @@ export class GameRegistry {
         id: 'equationTower',
         name: 'Equation Tower',
         subtitle: 'Physics Math Balance',
+        tagline: 'Stack blocks to reach the line',
         portal: 'lab',
         icon: 'layers',
         category: 'brain',
-        desc: 'Stack physics blocks on a balance scale to hit target sum goals without tumbling!',
+        desc: 'Each block is as tall as its number. Stack them to reach the line!',
         constructorRef: EquationTowerGame
       },
       {
         id: 'vibeCoder',
         name: 'Vibe Coder',
         subtitle: 'Visual Logic Pathfinding',
+        tagline: 'Guide your friend with arrows',
         portal: 'lab',
         icon: 'code',
         category: 'brain',
@@ -248,6 +274,7 @@ export class GameRegistry {
         id: 'trashSorcerer',
         name: 'Trash Sorcerer',
         subtitle: 'Physics Flick Sorting',
+        tagline: 'Sort the trash into portals',
         portal: 'lab',
         icon: 'trash',
         category: 'action',
@@ -258,6 +285,7 @@ export class GameRegistry {
         id: 'khipuSynth',
         name: 'Khipu Synth',
         subtitle: '8-Track Loop & Music Studio',
+        tagline: 'Make looping music',
         portal: 'lab',
         icon: 'sliders',
         category: 'brain',
@@ -265,9 +293,43 @@ export class GameRegistry {
         constructorRef: KhipuSynthGame
       },
       {
+        id: 'toneGarden',
+        name: 'Tone Garden',
+        subtitle: 'Tap-to-Play Sound Grid',
+        tagline: 'Tap blooms to hear sounds',
+        portal: 'workshop',
+        icon: 'music',
+        category: 'sensory',
+        desc: 'Tap colorful blooms to explore four different sound shapes.',
+        constructorRef: ToneGardenGame
+      },
+      {
+        id: 'patternLoom',
+        name: 'Pattern Loom',
+        subtitle: 'Looping Step Experiment',
+        tagline: 'Build a looping beat',
+        portal: 'lab',
+        icon: 'music',
+        category: 'brain',
+        desc: 'Switch steps on and listen as a two-lane loop takes shape.',
+        constructorRef: PatternLoomGame
+      },
+      {
+        id: 'trackSketcher',
+        name: 'Track Sketcher',
+        subtitle: 'Local Timeline Experiment',
+        tagline: 'Sketch a tune on a timeline',
+        portal: 'lab',
+        icon: 'sliders',
+        category: 'brain',
+        desc: 'Tap notes onto a timeline and return to your locally saved sketch.',
+        constructorRef: TrackSketcherGame
+      },
+      {
         id: 'soundWaveStudio',
         name: 'Sound & Wave Studio',
         subtitle: 'Acoustic Mechanics',
+        tagline: 'Bend pitch and sound',
         portal: 'busyBoard',
         icon: 'activity',
         category: 'sensory',
@@ -278,6 +340,7 @@ export class GameRegistry {
         id: 'typographyBoard',
         name: 'Typography & Interface',
         subtitle: 'Tactile Text Controls',
+        tagline: 'Play with letters and words',
         portal: 'busyBoard',
         icon: 'type',
         category: 'sensory',
@@ -288,6 +351,7 @@ export class GameRegistry {
         id: 'kineticSandbox',
         name: 'Kinetic Sandbox',
         subtitle: 'Physics-Lite Vectors',
+        tagline: 'Pendulums, sand and pegs',
         portal: 'busyBoard',
         icon: 'particle',
         category: 'sensory',
@@ -298,6 +362,7 @@ export class GameRegistry {
         id: 'pawana',
         name: 'Pawana',
         subtitle: 'Logic Flight Path',
+        tagline: 'Fly through logic gates',
         portal: 'lab',
         icon: 'feather',
         category: 'brain',
@@ -305,9 +370,43 @@ export class GameRegistry {
         constructorRef: PawanaGame
       },
       {
+        id: 'fortressMath',
+        name: 'Fortress Math',
+        subtitle: 'Count, Plan & Capture',
+        tagline: 'Count and grow your kingdom',
+        portal: 'lab',
+        icon: 'layers',
+        category: 'brain',
+        desc: 'Add up defenses, send explorers, and grow your kingdom against two friendly bots.',
+        constructorRef: FortressMathGame
+      },
+      {
+        id: 'catQuarters',
+        name: 'Cat Quarters',
+        subtitle: 'Cat Placement Puzzle',
+        tagline: 'Place cats so none touch',
+        portal: 'lab',
+        icon: 'cat',
+        category: 'brain',
+        desc: 'Find a spot for each cat without letting any two cats touch.',
+        constructorRef: CatQuartersGame
+      },
+      {
+        id: 'camera',
+        name: 'Cam',
+        subtitle: 'Fun Photo Studio',
+        tagline: 'Silly photos and stickers',
+        portal: 'workshop',
+        icon: 'camera',
+        category: 'sensory',
+        desc: 'Take silly photos with fun filters, add cute stickers, and doodle with colorful crayons!',
+        constructorRef: CameraGame
+      },
+      {
         id: 'suyu',
         name: 'Suyu',
         subtitle: 'Math Conquest',
+        tagline: 'Send just enough knots to win',
         portal: 'lab',
         icon: 'regions',
         category: 'brain',

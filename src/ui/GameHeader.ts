@@ -3,10 +3,13 @@ import './GameHeader.css';
 
 export interface GameHeaderConfig {
   gameName: string;
+  /** One short line under the name saying what the game is. */
+  gameSubtitle?: string;
   portalId?: string;
   portalName?: string;
   onPortalBack?: () => void;
   onHome: () => void;
+  onFeedback?: () => void;
   onMenuToggle: () => void;
 }
 
@@ -27,6 +30,7 @@ export class GameHeader {
     const header = document.createElement('header');
     header.id = 'game-header';
     header.className = 'game-header';
+    if (this.config.portalId) header.dataset.portal = this.config.portalId;
     
     const portalName = this.config.portalName || 'Portal';
     const hasPortalBack = !!this.config.onPortalBack;
@@ -43,10 +47,21 @@ export class GameHeader {
           <span class="header-icon">${Icons.home}</span>
         </button>
       </div>
-      <span class="header-title">${this.config.gameName}</span>
-      <button class="header-btn menu-btn" title="Menu" aria-label="Open Menu">
-        <span class="header-icon">${Icons.menu}</span>
-      </button>
+      <div class="header-title">
+        <span class="header-name">${this.config.gameName}</span>
+        ${this.config.gameSubtitle ? `<span class="header-subtitle">${this.config.gameSubtitle}</span>` : ''}
+      </div>
+      <div class="header-nav-right">
+        ${this.config.onFeedback ? `
+          <button type="button" class="header-btn feedback-btn" title="Give feedback" aria-label="Give feedback" aria-haspopup="dialog">
+            <span class="header-icon" aria-hidden="true">${Icons.feedback}</span>
+            <span class="header-label">Feedback</span>
+          </button>
+        ` : ''}
+        <button type="button" class="header-btn menu-btn" title="Menu" aria-label="Open Menu">
+          <span class="header-icon">${Icons.menu}</span>
+        </button>
+      </div>
     `;
 
     // Event listeners
@@ -68,6 +83,13 @@ export class GameHeader {
       e.preventDefault();
       e.stopPropagation();
       this.config.onMenuToggle();
+    });
+
+    const feedbackButton = header.querySelector<HTMLButtonElement>('.feedback-btn');
+    feedbackButton?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      feedbackButton.focus();
+      this.config.onFeedback?.();
     });
 
     // Prevent touch events from propagating to game
@@ -92,8 +114,8 @@ export class GameHeader {
 
   public setGameName(name: string): void {
     this.config.gameName = name;
-    const titleEl = this.element.querySelector('.header-title');
-    if (titleEl) titleEl.textContent = name;
+    const nameEl = this.element.querySelector('.header-name');
+    if (nameEl) nameEl.textContent = name;
   }
 
   public show(): void {
