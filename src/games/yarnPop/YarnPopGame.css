@@ -59,7 +59,7 @@
 
 .yarn-board {
   display: block;
-  inline-size: min(100%, calc((100dvh - var(--header-height, 64px) - 13rem) * 9 / 11.73));
+  inline-size: min(100%, calc((100dvh - var(--header-height, 64px) - 17rem) * 9 / 11.73));
   min-inline-size: min(100%, 17rem);
   aspect-ratio: 9 / 11.73;
   margin-inline: auto;
@@ -104,7 +104,15 @@
     align-items: center;
     gap: 0.25rem 0.5rem;
   }
-  .yarn-intro h1 { grid-column: 1 / -1; margin: 0; }
+  /* The game header already names the game; keep the heading for screen readers only. */
+  .yarn-intro h1 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .yarn-intro p { grid-column: 1 / -1; margin: 0; max-inline-size: none; }
   .yarn-intro label { margin: 0; }
   .yarn-intro select { justify-self: start; max-inline-size: 100%; }
