@@ -1,6 +1,7 @@
 import { Icons } from './Icons';
 import { HapticController } from '../core/HapticController';
 import { GameFeedbackInbox } from './GameFeedbackInbox';
+import { GameFeedbackDialog } from './GameFeedbackDialog';
 import './SettingsView.css';
 
 export interface DonationTier {
@@ -73,6 +74,7 @@ export class SettingsView {
   private activeModal: HTMLElement | null = null;
   private focusTrapCleanup: (() => void) | null = null;
   private readonly feedbackInbox = new GameFeedbackInbox();
+  private feedbackDialog: GameFeedbackDialog | null = null;
 
   constructor(config: SettingsViewConfig) {
     this.config = config;
@@ -93,6 +95,8 @@ export class SettingsView {
   }
 
   public unmount(): void {
+    this.feedbackDialog?.destroy();
+    this.feedbackDialog = null;
     this.feedbackInbox.unmount();
     this.closePurchaseModal();
     this.element.remove();
@@ -237,7 +241,8 @@ export class SettingsView {
 
         <section class="settings-card feedback-inbox" aria-labelledby="heading-feedback-inbox">
           <h2 id="heading-feedback-inbox" class="card-title">Game feedback</h2>
-          <p class="card-desc">Notes and recordings saved on this device.</p>
+          <p class="card-desc">Notes and recordings saved on this device. Notes and ratings also go to the Kipu team.</p>
+          <button type="button" class="settings-btn secondary-btn kipu-feedback-btn" aria-haspopup="dialog">Tell us about Kipu</button>
           <p class="feedback-inbox-status" role="status" tabindex="-1">Loading feedback…</p>
           <ol class="feedback-inbox-list" aria-label="Game feedback"></ol>
         </section>
@@ -309,6 +314,19 @@ export class SettingsView {
     this.element.querySelector('.return-home-btn')?.addEventListener('click', (e) => {
       e.preventDefault();
       this.config.onBack();
+    });
+
+    this.element.querySelector('.kipu-feedback-btn')?.addEventListener('click', () => {
+      if (this.feedbackDialog) return;
+      this.feedbackDialog = new GameFeedbackDialog({
+        gameId: 'kipu',
+        gameName: 'Kipu',
+        onClose: () => {
+          this.feedbackDialog = null;
+          if (this.element.isConnected) void this.feedbackInbox.mount(this.element.querySelector('.feedback-inbox')!);
+        },
+      });
+      this.feedbackDialog.open();
     });
 
     // Sound toggle

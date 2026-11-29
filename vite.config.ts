@@ -20,6 +20,9 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,ogg,wav,mp3,json}'],
+          // The feedback reader is for the grown-up running Kipu, not for players' devices.
+          globIgnores: ['**/feedback-inbox.html'],
+          navigateFallbackDenylist: [/^\/api\//, /^\/feedback-inbox/],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
