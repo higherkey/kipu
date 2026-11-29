@@ -228,15 +228,14 @@ html #game-header::after {
 /* Each button is a panel woven into the band itself: the band's edge
    stripes and ochre lines run straight through it, and only the middle
    changes, from the zigzag to a plain field holding the icon in the
-   band's edge colour. Ochre bindings mark each panel's sides, and a
-   short stretch of zigzag shows between panels. */
+   band's edge colour. An ochre binding closes each end's group. */
 #game-header .header-nav-left,
 #game-header .header-nav-right {
   display: flex;
   align-self: center;
   align-items: center;
   block-size: 48px;
-  gap: 8px;
+  gap: 0;
   background: none;
   border: none;
 }
@@ -273,7 +272,6 @@ html #game-header::after {
     repeating-linear-gradient(90deg, oklch(0% 0 0 / 0.06) 0 1px, transparent 1px 3px),
     var(--tex-grain);
   border: none;
-  border-inline: 3px solid var(--band-line);
   border-radius: 0;
   outline: none;
   box-shadow:
@@ -285,17 +283,33 @@ html #game-header::after {
   transition: background-color 0.15s ease;
 }
 
-/* Panels at the band's own ends sit flush with its rounded corners */
+/* Panels at the band's own ends sit flush with its rounded corners;
+   an ochre binding closes each group where the zigzag starts, and a
+   thin stitch parts the two panels in a group */
 #game-header .header-nav-left > .header-btn:first-child {
-  border-inline-start: none;
   border-start-start-radius: 4px;
   border-end-start-radius: 4px;
 }
 
 #game-header .header-nav-right > .header-btn:last-child {
-  border-inline-end: none;
   border-start-end-radius: 4px;
   border-end-end-radius: 4px;
+}
+
+#game-header .header-nav-left > .header-btn:last-child {
+  border-inline-end: 3px solid var(--band-line);
+}
+
+#game-header .header-nav-right > .header-btn:first-child {
+  border-inline-start: 3px solid var(--band-line);
+}
+
+#game-header .header-btn + .header-btn::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block: 14px;
+  border-inline-start: 1.5px dashed color-mix(in oklch, var(--band-edge) 60%, transparent);
 }
 
 #game-header .header-btn .header-label {
@@ -396,11 +410,6 @@ html #game-header::after {
 }
 
 @media (max-width: 440px) {
-  #game-header .header-nav-left,
-  #game-header .header-nav-right {
-    gap: 6px;
-  }
-
   #game-header .header-btn,
   #game-header .header-btn.home-btn,
   #game-header .header-btn.menu-btn,
