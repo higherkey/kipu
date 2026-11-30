@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Kipu feedback</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f5edd8; --fg: #3d2b1f; --muted: #6b5a4c; --line: #d8c9a8; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #1f1812; --fg: #f5edd8; --muted: #c9b99f; --line: #4a3c30; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; }
+    main { max-width: 60rem; margin: 0 auto; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-block: 16px; }
+    label { display: grid; gap: 4px; font-weight: 600; }
+    input, select, button { min-height: 44px; padding: 0 12px; font: inherit; color: inherit; background: transparent; border: 2px solid var(--fg); border-radius: 8px; }
+    button { cursor: pointer; font-weight: 600; }
+    #status { color: var(--muted); }
+    ol { list-style: none; margin: 0; padding: 0; }
+    li { padding-block: 12px; border-top: 1px solid var(--line); }
+    .meta { color: var(--muted); font-size: 14px; }
+    .message { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kipu feedback</h1>
+    <form id="unlock">
+      <label>Reader key <input id="token" type="password" autocomplete="current-password" required minlength="16"></label>
+      <label>Game <input id="game" type="text" placeholder="All games" pattern="[A-Za-z0-9_-]*"></label>
+      <label>Show
+        <select id="limit"><option>50</option><option selected>100</option><option>250</option><option>500</option></select>
+      </label>
+      <button type="submit">Load feedback</button>
+    </form>
+    <p id="status" role="status"></p>
+    <ol id="list"></ol>
+  </main>
+  <script>
+    const ratings = { 1: '🙁 Not for me', 2: '😐 It was OK', 3: '😀 Loved it' };
+    const form = document.getElementById('unlock');
+    const tokenInput = document.getElementById('token');
+    const status = document.getElementById('status');
+    const list = document.getElementById('list');
+    try { tokenInput.value = sessionStorage.getItem('kipu-feedback-key') || ''; } catch {}
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const token = tokenInput.value.trim();
+      const params = new URLSearchParams({ limit: document.getElementById('limit').value });
+      const game = document.getElementById('game').value.trim();
+      if (game) params.set('game', game);
+      status.textContent = 'Loading…';
+      list.replaceChildren();
+      try {
+        const response = await fetch(`/api/feedback?${params}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (response.status === 401) { status.textContent = 'That key didn’t work.'; return; }
+        if (response.status === 404) { status.textContent = 'The reader is off. Set FEEDBACK_READ_TOKEN on the Pages project.'; return; }
+        if (!response.ok) { status.textContent = `Couldn’t load feedback (${response.status}).`; return; }
+        try { sessionStorage.setItem('kipu-feedback-key', token); } catch {}
+        const { feedback } = await response.json();
+        status.textContent = feedback.length ? `${feedback.length} notes, newest first.` : 'No feedback yet.';
+        list.replaceChildren(...feedback.map((row) => {
+          const item = document.createElement('li');
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          const parts = [row.game_name, new Date(row.created_at).toLocaleString()];
+          if (row.rating) parts.push(ratings[row.rating]);
+          if (row.page) parts.push(row.page);
+          meta.textContent = parts.join(' · ');
+          item.append(meta);
+          if (row.message) {
+            const message = document.createElement('p');
+            message.className = 'message';
+            message.textContent = row.message;
+            item.append(message);
+          }
+          return item;
+        }));
+      } catch {
+        status.textContent = 'Couldn’t reach Kipu.';
+      }
+    });
+  </script>
+</body>
+</html>

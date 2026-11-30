@@ -1,4 +1,6 @@
 import { saveGameFeedback } from '../core/GameFeedbackStore';
+import { sendFeedback } from '../core/FeedbackApi';
+import type { FeedbackRating } from '../core/FeedbackApi';
 import './GameFeedbackDialog.css';
 
 interface GameFeedbackDialogConfig {
@@ -18,6 +20,8 @@ export class GameFeedbackDialog {
   private readonly listeners = new AbortController();
   private readonly form: HTMLFormElement;
   private readonly text: HTMLTextAreaElement;
+  private readonly trap: HTMLInputElement;
+  private readonly ratings: HTMLInputElement[];
   private readonly recordButton: HTMLButtonElement;
   private readonly preview: HTMLDivElement;
   private readonly player: HTMLAudioElement;
@@ -40,7 +44,18 @@ export class GameFeedbackDialog {
     this.dialog.innerHTML = `
       <h2 id="game-feedback-title" tabindex="-1" autofocus>Tell us about this game</h2>
       <form>
-        <p>What did you like? What would you change? Your note stays on this device for your grown-up.</p>
+        <p>What did you like? What would you change?</p>
+        <p class="game-feedback-privacy">Please don’t write your name, email or where you live. Your note and rating go to the Kipu team. Voice recordings stay on this device for your grown-up.</p>
+        <fieldset class="game-feedback-rating">
+          <legend>How was it?</legend>
+          <label><input type="radio" name="game-feedback-rating" value="3"><span aria-hidden="true">😀</span> Loved it</label>
+          <label><input type="radio" name="game-feedback-rating" value="2"><span aria-hidden="true">😐</span> It was OK</label>
+          <label><input type="radio" name="game-feedback-rating" value="1"><span aria-hidden="true">🙁</span> Not for me</label>
+        </fieldset>
+        <div class="game-feedback-trap" aria-hidden="true">
+          <label for="game-feedback-website">Leave this empty</label>
+          <input id="game-feedback-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
         <label for="game-feedback-text">Write a note</label>
         <textarea id="game-feedback-text" maxlength="500" rows="3"></textarea>
         <button class="game-feedback-record" type="button">Record my voice</button>
@@ -59,6 +74,8 @@ export class GameFeedbackDialog {
 
     this.form = this.dialog.querySelector('form')!;
     this.text = this.dialog.querySelector('textarea')!;
+    this.trap = this.dialog.querySelector<HTMLInputElement>('#game-feedback-website')!;
+    this.ratings = [...this.dialog.querySelectorAll<HTMLInputElement>('input[name="game-feedback-rating"]')];
     this.recordButton = this.dialog.querySelector('.game-feedback-record')!;
     this.preview = this.dialog.querySelector('.game-feedback-preview')!;
     this.player = this.dialog.querySelector('audio')!;
@@ -84,6 +101,7 @@ export class GameFeedbackDialog {
     this.cancelButton.addEventListener('click', () => this.close(), options);
     this.doneButton.addEventListener('click', () => this.close(), options);
     this.text.addEventListener('input', () => this.updateControls(), options);
+    this.ratings.forEach((input) => input.addEventListener('change', () => this.updateControls(), options));
     this.recordButton.addEventListener('click', () => {
       if (this.state === 'recording') this.stopRecording();
       else if (this.state === 'ready') void this.startRecording();
@@ -138,13 +156,19 @@ export class GameFeedbackDialog {
     this.form.hidden = saved;
     this.doneButton.hidden = !saved;
     this.text.readOnly = saving;
+    this.ratings.forEach((input) => { input.disabled = saving; });
     this.cancelButton.disabled = saving;
     this.recordButton.hidden = hasAudio;
     this.recordButton.setAttribute('aria-disabled', String(!ready && this.state !== 'recording'));
     this.recordButton.textContent = this.state === 'recording' ? 'Stop recording' : 'Record my voice';
     this.preview.hidden = !hasAudio;
     this.removeButton.disabled = saving;
-    this.saveButton.setAttribute('aria-disabled', String(!ready || (!this.text.value.trim() && !hasAudio)));
+    this.saveButton.setAttribute('aria-disabled', String(!ready || (!this.text.value.trim() && !hasAudio && !this.rating())));
+  }
+
+  private rating(): FeedbackRating | undefined {
+    const value = Number(this.ratings.find((input) => input.checked)?.value);
+    return value === 1 || value === 2 || value === 3 ? value : undefined;
   }
 
   private async startRecording(): Promise<void> {
@@ -256,28 +280,34 @@ export class GameFeedbackDialog {
   private async save(): Promise<void> {
     const text = this.text.value.trim();
     const audio = this.audio;
-    if (this.state !== 'ready' || (!text && !audio)) return;
+    const rating = this.rating();
+    if (this.state !== 'ready' || (!text && !audio && !rating)) return;
     const generation = this.generation;
     this.state = 'saving';
     this.status.textContent = 'Saving your feedback…';
     this.updateControls();
 
-    try {
-      const { gameId, gameName } = this.config;
-      await saveGameFeedback({ gameId, gameName, text, audio });
-    } catch {
-      if (!this.dialog.open || this.generation !== generation) return;
+    const { gameId, gameName } = this.config;
+    const website = this.trap.value;
+    const [saved, sent] = await Promise.all([
+      saveGameFeedback({ gameId, gameName, text, rating, audio }).then(() => true, () => false),
+      text || rating ? sendFeedback({ gameId, gameName, text, rating, website }) : Promise.resolve(false),
+    ]);
+
+    if (!this.dialog.open || this.generation !== generation) return;
+    if (!saved && !sent) {
       this.state = 'ready';
       this.status.textContent = 'Your feedback could not be saved. Try pressing Save again.';
       this.updateControls();
       return;
     }
 
-    if (!this.dialog.open || this.generation !== generation) return;
     this.clearAudio();
     this.form.reset();
     this.state = 'saved';
-    this.status.textContent = 'Thanks! Your feedback is saved for your grown-up.';
+    this.status.textContent = sent
+      ? 'Thanks! Your feedback was sent to the Kipu team.'
+      : 'Thanks! Your feedback is saved for your grown-up.';
     this.updateControls();
     this.doneButton.focus();
   }
