@@ -6,6 +6,7 @@ import { ColorMixerGame } from '../games/colorMixer/ColorMixerGame';
 import { ColorDropperGame } from '../games/colorDropper/ColorDropperGame';
 import { BugCatcherGame } from '../games/bugCatcher/BugCatcherGame';
 import { SoundMemoryGame } from '../games/soundMemory/SoundMemoryGame';
+import { WhiskerWindowGame } from '../games/whiskerWindow/WhiskerWindowGame';
 import { MarblePipeGame } from '../games/marblePipe/MarblePipeGame';
 import { SoundBoardGame } from '../games/soundBoard/SoundBoardGame';
 import { ParticlePhysicsGame } from '../games/particlePhysics/ParticlePhysicsGame';
@@ -125,6 +126,16 @@ export class GameRegistry {
         category: 'brain',
         desc: 'Listen to the musical tones and repeat the sequence from memory!',
         constructorRef: SoundMemoryGame
+      },
+      {
+        id: 'whiskerWindow',
+        name: 'Whisker Window',
+        subtitle: 'Cat Café Chain Puzzle',
+        portal: 'lab',
+        icon: 'cat',
+        category: 'brain',
+        desc: 'Link matching treats and serve three hungry cats before your turns run out.',
+        constructorRef: WhiskerWindowGame
       },
       {
         id: 'marblePipe',
