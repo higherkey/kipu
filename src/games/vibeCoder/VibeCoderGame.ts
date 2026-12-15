@@ -37,6 +37,7 @@ export class VibeCoderGame implements Game {
   private paletteButtons: Array<{ command: CommandType; label: string; icon: string; x: number; y: number; width: number; height: number; color: string }> = [];
   private playButton = { x: 0, y: 0, width: 90, height: 45 };
   private clearButton = { x: 0, y: 0, width: 80, height: 45 };
+  private layout = { gridLeft: 0, gridTop: 0, cellSize: 0, queueTop: 0, controlsTop: 0, compact: false };
 
   constructor() {
     this.audio = AudioController.getInstance();
@@ -218,22 +219,17 @@ export class VibeCoderGame implements Game {
       return;
     }
 
-    // Check Run & Clear controls
-    const h = this.canvas.height;
-    const w = this.canvas.width;
-
-    if (y >= h - 140 && y <= h - 90) {
-      if (x >= this.playButton.x && x <= this.playButton.x + this.playButton.width) {
-        this.startExecution();
-        return;
-      }
-      if (x >= this.clearButton.x && x <= this.clearButton.x + this.clearButton.width) {
-        this.clearCommands();
-        return;
-      }
+    if (x >= this.playButton.x && x <= this.playButton.x + this.playButton.width &&
+        y >= this.playButton.y && y <= this.playButton.y + this.playButton.height) {
+      this.startExecution();
+      return;
+    }
+    if (x >= this.clearButton.x && x <= this.clearButton.x + this.clearButton.width &&
+        y >= this.clearButton.y && y <= this.clearButton.y + this.clearButton.height) {
+      this.clearCommands();
+      return;
     }
 
-    // Check Palette buttons (bottom bar y > h - 80)
     for (const btn of this.paletteButtons) {
       if (x >= btn.x && x <= btn.x + btn.width && y >= btn.y && y <= btn.y + btn.height) {
         this.addCommand(btn.command);
@@ -273,11 +269,17 @@ export class VibeCoderGame implements Game {
     this.ctx.textAlign = 'center';
     this.ctx.fillText(`VibeCoder - Level ${this.level}`, w / 2, 35);
 
-    // Calculate Grid layout
-    const gridTop = 60;
-    const availableHeight = h - 220;
-    const cellSize = Math.min(Math.floor(w * 0.8 / this.gridWidth), Math.floor(availableHeight / this.gridHeight));
+    const compact = w < 520;
+    const padding = compact ? 16 : 24;
+    const cellSize = Math.max(1, Math.floor(Math.min((w - padding * 2) / this.gridWidth, (h - 250) / this.gridHeight)));
+    const gridTop = compact ? 54 : 72;
     const gridLeft = (w - cellSize * this.gridWidth) / 2;
+    this.layout = {
+      gridLeft, gridTop, cellSize,
+      queueTop: gridTop + this.gridHeight * cellSize + 16,
+      controlsTop: gridTop + this.gridHeight * cellSize + 80,
+      compact,
+    };
 
     // Draw Grid
     for (let r = 0; r < this.gridHeight; r++) {
@@ -325,7 +327,7 @@ export class VibeCoderGame implements Game {
     this.ctx.fillText('🤖', px, py);
 
     // Draw Command Queue Display
-    this.drawCommandQueue(gridTop + this.gridHeight * cellSize + 20, w);
+    this.drawCommandQueue(this.layout.queueTop, w);
 
     // Draw Palette Controls
     this.drawPaletteUI(h, w);
@@ -348,10 +350,19 @@ export class VibeCoderGame implements Game {
 
     // Render queued command icons
     const iconMap: Record<CommandType, string> = { UP: '⬆️', DOWN: '⬇️', LEFT: '⬅️', RIGHT: '➡️', JUMP: '🦘' };
-    const startX = 35;
+    const compact = this.layout.compact;
+    const buttonWidth = compact ? 76 : 92;
+    const buttonHeight = compact ? 44 : 48;
+    this.playButton = { x: w - buttonWidth * 2 - 28, y: compact ? this.layout.controlsTop : y + 1, width: buttonWidth, height: buttonHeight };
+    this.clearButton = { x: w - buttonWidth - 16, y: compact ? this.layout.controlsTop : y + 1, width: buttonWidth, height: buttonHeight };
+
+    const startX = compact ? 28 : 35;
+    const commandCount = Math.max(1, this.commandQueue.length);
+    const commandLimit = compact ? w - 24 : this.playButton.x - 12;
+    const commandSpacing = Math.min(36, Math.max(0, (commandLimit - startX - 24) / Math.max(1, commandCount - 1)));
     this.commandQueue.forEach((cmd, i) => {
       const isCurrentStep = this.isExecuting && i === this.executionStepIndex;
-      const x = startX + i * 36;
+      const x = startX + i * commandSpacing;
       
       if (isCurrentStep) {
         this.ctx!.fillStyle = '#FFE66D';
@@ -366,20 +377,16 @@ export class VibeCoderGame implements Game {
       this.ctx!.fillText(iconMap[cmd], x + 12, y + 25);
     });
 
-    // Setup Run / Clear buttons position
-    this.playButton = { x: w - 195, y: y + 2.5, width: 80, height: 45 };
-    this.clearButton = { x: w - 110, y: y + 2.5, width: 80, height: 45 };
-
     // Draw Play Button
     this.ctx.fillStyle = this.isExecuting ? '#7F8C8D' : '#34D399';
     this.ctx.beginPath();
     this.ctx.roundRect(this.playButton.x, this.playButton.y, this.playButton.width, this.playButton.height, 8);
     this.ctx.fill();
     this.ctx.fillStyle = '#181E29';
-    this.ctx.font = 'bold 15px Fredoka, sans-serif';
+    this.ctx.font = 'bold 14px Fredoka, sans-serif';
     this.ctx.textAlign = 'center';
     this.ctx.textBaseline = 'middle';
-    this.ctx.fillText('▶ RUN', this.playButton.x + 40, this.playButton.y + 22);
+    this.ctx.fillText('RUN', this.playButton.x + buttonWidth / 2, this.playButton.y + buttonHeight / 2);
 
     // Draw Clear Button
     this.ctx.fillStyle = '#FF5E5E';
@@ -387,10 +394,10 @@ export class VibeCoderGame implements Game {
     this.ctx.roundRect(this.clearButton.x, this.clearButton.y, this.clearButton.width, this.clearButton.height, 8);
     this.ctx.fill();
     this.ctx.fillStyle = '#ffffff';
-    this.ctx.font = 'bold 15px Fredoka, sans-serif';
+    this.ctx.font = 'bold 14px Fredoka, sans-serif';
     this.ctx.textAlign = 'center';
     this.ctx.textBaseline = 'middle';
-    this.ctx.fillText('CLEAR', this.clearButton.x + 40, this.clearButton.y + 22);
+    this.ctx.fillText('CLEAR', this.clearButton.x + buttonWidth / 2, this.clearButton.y + buttonHeight / 2);
   }
 
   private drawPaletteUI(h: number, w: number) {
@@ -404,9 +411,10 @@ export class VibeCoderGame implements Game {
       { command: 'JUMP', label: 'Jump', icon: '🦘', color: '#A78BFA' },
     ];
 
-    const btnWidth = Math.min(65, (w - 60) / 5);
+    const btnWidth = Math.min(72, (w - 48) / 5);
     const spacing = (w - btnWidth * 5) / 6;
-    const btnY = h - 70;
+    const btnY = h - 64;
+    const btnHeight = 52;
 
     this.paletteButtons = [];
 
@@ -417,21 +425,21 @@ export class VibeCoderGame implements Game {
         x: btnX,
         y: btnY,
         width: btnWidth,
-        height: 55,
+        height: btnHeight,
       });
 
       this.ctx!.fillStyle = cmd.color;
       this.ctx!.strokeStyle = '#ffffff';
       this.ctx!.lineWidth = 2;
       this.ctx!.beginPath();
-      this.roundRect(btnX, btnY, btnWidth, 55, 10);
+      this.roundRect(btnX, btnY, btnWidth, btnHeight, 8);
       this.ctx!.fill();
       this.ctx!.stroke();
 
       this.ctx!.font = '22px sans-serif';
       this.ctx!.textAlign = 'center';
       this.ctx!.textBaseline = 'middle';
-      this.ctx!.fillText(cmd.icon, btnX + btnWidth / 2, btnY + 27);
+      this.ctx!.fillText(cmd.icon, btnX + btnWidth / 2, btnY + btnHeight / 2);
     });
   }
 
