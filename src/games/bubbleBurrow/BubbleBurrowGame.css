@@ -1,0 +1,162 @@
+.burrow {
+  --burrow-paper: #f3faf8;
+  --burrow-ink: #0c1916;
+  --burrow-accent: #234c43;
+  --burrow-border: #576f69;
+  position: fixed;
+  inset-block: var(--header-height, 64px) 0;
+  inset-inline: 0;
+  z-index: 5;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--burrow-paper);
+  color: var(--burrow-ink);
+  padding: 0.75rem 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.burrow-layout {
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 100%;
+}
+
+.burrow-guide {
+  text-align: center;
+}
+
+.burrow-guide h2 {
+  color: var(--burrow-accent);
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  line-height: 1;
+  margin: 0 0 0.35rem;
+}
+
+.burrow-guide p {
+  margin: 0 auto;
+  max-inline-size: 40ch;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.burrow-game {
+  inline-size: min(100%, 27rem);
+  margin-inline: auto;
+}
+
+.burrow-hud {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+  margin-block-end: 0.25rem;
+  font-weight: 600;
+}
+
+.burrow-pond {
+  position: relative;
+  inline-size: min(100%, 27rem, max(14.5rem, calc((100vh - var(--header-height, 64px) - 13rem) * 0.75)));
+  inline-size: min(100%, 27rem, max(14.5rem, calc((100dvh - var(--header-height, 64px) - 13rem) * 0.75)));
+  aspect-ratio: 3 / 4;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  box-shadow: 0 3px 0 #16352e;
+  background:
+    radial-gradient(ellipse at 18% 105%, #578267 0 21%, transparent 21.5%),
+    radial-gradient(ellipse at 88% 115%, #496e62 0 32%, transparent 32.5%),
+    radial-gradient(circle, #a9ce9a55 1px, transparent 2px) 0 0 / 37px 41px,
+    linear-gradient(#244e4f, #173b37);
+}
+
+.burrow-pond canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+}
+
+.burrow-status {
+  min-block-size: 1.25rem;
+  margin: 0.45rem 0 0.3rem;
+  text-align: center;
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.burrow-controls {
+  display: grid;
+  grid-template-columns: 3rem minmax(4.5rem, 1fr) 3rem minmax(4rem, auto);
+  gap: 0.5rem;
+}
+
+.burrow button {
+  min-block-size: 48px;
+  min-inline-size: 48px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--burrow-border);
+  border-radius: 0.5rem;
+  background: #fcffff;
+  color: var(--burrow-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.burrow button[data-action="shoot"],
+.burrow button[data-action="continue"] {
+  background: var(--burrow-accent);
+  color: #fff;
+}
+
+.burrow button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.burrow button:focus-visible {
+  outline: 3px solid #884421;
+  outline-offset: 2px;
+}
+
+.burrow-result:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  color: var(--burrow-ink);
+  background: linear-gradient(transparent 20%, var(--burrow-paper) 42% 63%, transparent 84%);
+}
+
+.burrow-result strong {
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+
+@media (min-width: 800px) {
+  .burrow-layout {
+    grid-template-columns: 14rem minmax(16rem, 27rem);
+    gap: 3rem;
+  }
+
+  .burrow-guide {
+    text-align: start;
+  }
+
+  .burrow-guide h2 {
+    font-size: 3rem;
+    margin-block-end: 0.75rem;
+  }
+
+  .burrow-guide p {
+    font-size: 1.1rem;
+  }
+
+  .burrow-pond {
+    inline-size: min(100%, 27rem, max(14.5rem, calc((100dvh - var(--header-height, 64px) - 7.5rem) * 0.75)));
+  }
+}

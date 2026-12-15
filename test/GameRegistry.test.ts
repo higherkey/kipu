@@ -12,7 +12,8 @@ describe('GameRegistry', () => {
     const registry = GameRegistry.getInstance();
     const allGames = registry.getAll();
 
-    expect(allGames.length).toBe(31);
+    expect(allGames.length).toBe(32);
+    expect(registry.getByPortal('workshop').map(game => game.id)).toContain('bubbleBurrow');
   });
 
   it('should retrieve registered games by ID', () => {

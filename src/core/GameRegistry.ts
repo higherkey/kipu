@@ -2,6 +2,7 @@ import type { Game } from './Game';
 import { NoButtonGame } from '../games/noButton/NoButtonGame';
 import { BubbleWrapGame } from '../games/bubbleWrap/BubbleWrapGame';
 import { BalloonPopGame } from '../games/balloonPop/BalloonPopGame';
+import { BubbleBurrowGame } from '../games/bubbleBurrow/BubbleBurrowGame';
 import { ColorMixerGame } from '../games/colorMixer/ColorMixerGame';
 import { ColorDropperGame } from '../games/colorDropper/ColorDropperGame';
 import { BugCatcherGame } from '../games/bugCatcher/BugCatcherGame';
@@ -87,6 +88,16 @@ export class GameRegistry {
         category: 'sensory',
         desc: 'Pop floating balloons of different colors and sizes!',
         constructorRef: BalloonPopGame
+      },
+      {
+        id: 'bubbleBurrow',
+        name: 'Bubble Burrow',
+        subtitle: 'Kitten Rescue',
+        portal: 'workshop',
+        icon: 'bubble',
+        category: 'brain',
+        desc: 'Aim, bounce, and match bubbles to free kittens in three garden puzzles.',
+        constructorRef: BubbleBurrowGame
       },
       {
         id: 'colorDropper',
