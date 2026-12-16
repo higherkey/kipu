@@ -25,6 +25,9 @@ describe('PWA Workbox Audio & Font Caching Configuration', () => {
     expect(configContent).toContain("start_url: '/'");
     expect(configContent).toContain("scope: '/'");
     expect(configContent).toContain("categories: ['education', 'kids', 'games']");
-    expect(configContent).toContain("purpose: 'any maskable'");
+    // Separate icons per purpose: an "any maskable" icon gets cropped when shown as a normal icon.
+    expect(configContent).toContain("purpose: 'any'");
+    expect(configContent).toContain("purpose: 'maskable'");
+    expect(configContent).not.toContain("purpose: 'any maskable'");
   });
 });

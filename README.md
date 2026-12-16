@@ -1,5 +1,7 @@
 # Kipu
 
+<img src="public/logo.svg" alt="Kipu logo: four knotted cords hanging from a twisted rope, beside the word Kipu" width="360">
+
 > A tactile, sensory, and educational mini-game suite for children — inspired by the Andean khipu, the knot-based recording system of the Incan Empire.
 
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/richardlitt/standard-readme)
